@@ -45,19 +45,188 @@ th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;white
 th{position:sticky;top:0;background:var(--card);font-weight:700}
 td.num{text-align:right;font-variant-numeric:tabular-nums}
 .meta{font-size:13px;color:var(--soft);margin-top:6px}
-.tables{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-top:8px}
-.tables div{font-size:13px;border:1px solid var(--line);border-radius:10px;padding:8px 10px}
-.tables b{font-family:'JetBrains Mono',monospace;font-size:14px}
-.cols{font-family:'JetBrains Mono',monospace;color:var(--soft)}
+.tables{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-top:8px}
+.mini h3{font:600 15px 'JetBrains Mono',monospace;margin:0 0 4px}
+.mini h3 span{font:400 13px 'DM Sans',Arial,sans-serif;color:var(--soft)}
+.mini .scroll{max-height:none}
+.mini table{font-size:13px}
+.mini th{font-family:'JetBrains Mono',monospace;font-weight:600}
+.mini td{font-family:'JetBrains Mono',monospace;color:var(--soft)}
+.mini th.pk{color:var(--acc)}
+.mini tr.more td{font-family:'DM Sans',Arial,sans-serif;font-style:italic;text-align:left}
+#intro{padding:8px max(5vw,16px) 48px;max-width:1100px}
+#intro .panel{margin-top:18px}
+#intro p,#intro li{max-width:72ch}
+#intro ul{padding-left:20px;margin:8px 0}
+#intro li{margin:6px 0}
+.facts{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 4px}
+.facts div{border:1px solid var(--line);border-radius:10px;padding:8px 14px;background:var(--bg)}
+.facts b{display:block;font-size:22px;line-height:1.1}
+.facts span{font-size:13px;color:var(--soft)}
+.schema{overflow-x:auto}
+.schema svg{display:block;width:100%;min-width:640px;height:auto}
+.schema .box{fill:var(--card);stroke:var(--line);stroke-width:1.5}
+.schema .fact{stroke:var(--acc);stroke-width:2.5}
+.schema .head{fill:var(--ink)}
+.schema .headtxt{fill:var(--bg);font:600 15px 'JetBrains Mono',monospace}
+.schema .col{fill:var(--ink);font:13px 'JetBrains Mono',monospace}
+.schema .key{font:700 10px 'DM Sans',Arial,sans-serif}
+.schema .pk{fill:var(--acc)}.schema .fk{fill:var(--soft)}
+.schema .sep{stroke:var(--line);stroke-width:1}
+.schema .rel{fill:none;stroke:var(--soft);stroke-width:2}
+.schema .card{fill:var(--soft);font:700 14px 'DM Sans',Arial,sans-serif}
+.schema .cap{fill:var(--soft);font:700 11px 'DM Sans',Arial,sans-serif;letter-spacing:.06em}
+.schema .capf{fill:var(--acc)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--soft);margin-top:8px}
+.badge{display:inline-block;font:700 10px 'DM Sans',Arial,sans-serif;border-radius:4px;padding:1px 5px;color:#fff;vertical-align:1px}
+.badge.pk{background:var(--acc)}.badge.fk{background:var(--soft)}
+.go{margin-top:22px}
+.back{all:unset;cursor:pointer;color:var(--acc);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+[hidden]{display:none!important}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0}
+.tabs a{color:var(--ink);text-decoration:none;font-weight:600;padding:9px 16px;border:1px solid var(--line);border-radius:999px;background:var(--card)}
+.tabs a.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+a.btn{display:inline-flex;align-items:center;text-decoration:none}
+#kurs{padding:8px max(5vw,16px) 48px;max-width:1100px}
+#kurs .panel{margin-top:18px}
+#kurs p,#kurs li{max-width:72ch}
+.lesson .lnum{font:600 14px 'JetBrains Mono',monospace;color:var(--acc);margin-right:8px}
+.lesson textarea{min-height:0}
+.lesson .scroll{max-height:320px}
+.cheat{font:14px/1.6 'JetBrains Mono',monospace;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px;overflow-x:auto;margin:6px 0}
+code{font-family:'JetBrains Mono',monospace;font-size:.92em}
 .prompt{font-size:17px;margin:0 0 8px}
 </style>
 </head>
 <body>
 <header>
 <h1>SQL w przeglądarce: sieć księgarń</h1>
-<p class="sub">Wybierz zadanie, napisz zapytanie i kliknij „Uruchom”. „Sprawdź” porówna Twój wynik z oczekiwanym. Dane są wymyślone na potrzeby ćwiczeń, a liczba mieszkańców województw pochodzi z Eurostatu (2024).</p>
+<p class="sub">Ćwiczenia z SQL na bazie danych sieci księgarń. Nic nie trzeba instalować: wszystko działa w przeglądarce.</p>
+<nav class="tabs" aria-label="Części strony">
+<a href="#" data-v="intro">1. O bazie</a>
+<a href="#kurs" data-v="kurs">2. Krótki kurs SQL</a>
+<a href="#zadania" data-v="work">3. Zadania</a>
+</nav>
 </header>
-<main>
+<div id="intro">
+<section class="panel">
+<h2>Co to za sklep?</h2>
+<p>To wymyślona sieć księgarń. Ma 10 sklepów w 10 dużych miastach Polski. Pierwszy otworzyła w Warszawie w 2015 roku, najnowszy w Białymstoku pod koniec 2024 roku.</p>
+<p>Sklepy sprzedają 12 produktów w czterech kategoriach: książki, komiksy, gry planszowe i artykuły papiernicze. Najtańszy jest zeszyt za 6,50 zł, najdroższa gra planszowa za 129 zł.</p>
+<p>Każda sprzedaż z 2025 roku trafia do bazy: którego dnia, w którym sklepie, jaki produkt i ile sztuk. W bazie jest też liczba mieszkańców każdego województwa, żeby można było porównać sprzedaż z wielkością regionu.</p>
+<div class="facts">
+<div><b>10</b><span>sklepów</span></div>
+<div><b>12</b><span>produktów</span></div>
+<div><b>4</b><span>kategorie</span></div>
+<div><b>1845</b><span>transakcji w 2025 r.</span></div>
+</div>
+<p class="meta">Sieć i sprzedaż są wymyślone na potrzeby ćwiczeń. Liczba mieszkańców województw pochodzi z Eurostatu (1 stycznia 2024).</p>
+</section>
+
+<section class="panel">
+<h2>Schemat gwiazdy: jak tabele są ze sobą połączone</h2>
+<div class="schema">
+<svg viewBox="0 0 900 540" role="img" aria-label="Schemat gwiazdy: tabela sprzedaz w środku, połączona z tabelami produkty, kalendarz i sklepy; tabela sklepy połączona z tabelą wojewodztwa">
+<!-- linie relacji -->
+<path class="rel" d="M340 315 C300 315 300 427 260 427"/>
+<path class="rel" d="M340 263 C300 263 300 87 260 87"/>
+<path class="rel" d="M560 289 C600 289 600 197 640 197"/>
+<path class="rel" d="M860 249 C895 249 895 457 860 457"/>
+<text class="card" x="268" y="421">1</text><text class="card" x="324" y="333">∗</text>
+<text class="card" x="268" y="81">1</text><text class="card" x="324" y="257">∗</text>
+<text class="card" x="626" y="191">1</text><text class="card" x="566" y="283">∗</text>
+<text class="card" x="868" y="451">1</text><text class="card" x="868" y="243">∗</text>
+<g transform="translate(0,340)"><!-- produkty -->
+<text class="cap" x="40" y="32">WYMIAR: CO?</text>
+<rect class="box" x="40" y="40" width="220" height="138" rx="8"/>
+<path class="head" d="M48 40h204a8 8 0 0 1 8 8v26h-220v-26a8 8 0 0 1 8-8z"/>
+<text class="headtxt" x="52" y="62">produkty</text>
+<text class="key pk" x="52" y="91">PK</text><text class="col" x="76" y="91">id_produktu</text>
+<line class="sep" x1="40" x2="260" y1="100" y2="100"/><text class="col" x="76" y="117">nazwa</text>
+<line class="sep" x1="40" x2="260" y1="126" y2="126"/><text class="col" x="76" y="143">kategoria</text>
+<line class="sep" x1="40" x2="260" y1="152" y2="152"/><text class="col" x="76" y="169">cena</text>
+</g>
+<g transform="translate(0,-290)"><!-- kalendarz -->
+<text class="cap" x="40" y="322">WYMIAR: KIEDY?</text>
+<rect class="box" x="40" y="330" width="220" height="190" rx="8"/>
+<path class="head" d="M48 330h204a8 8 0 0 1 8 8v26h-220v-26a8 8 0 0 1 8-8z"/>
+<text class="headtxt" x="52" y="352">kalendarz</text>
+<text class="key pk" x="52" y="381">PK</text><text class="col" x="76" y="381">data_dnia</text>
+<line class="sep" x1="40" x2="260" y1="390" y2="390"/><text class="col" x="76" y="407">rok</text>
+<line class="sep" x1="40" x2="260" y1="416" y2="416"/><text class="col" x="76" y="433">miesiac</text>
+<line class="sep" x1="40" x2="260" y1="442" y2="442"/><text class="col" x="76" y="459">nazwa_miesiaca</text>
+<line class="sep" x1="40" x2="260" y1="468" y2="468"/><text class="col" x="76" y="485">kwartal</text>
+<line class="sep" x1="40" x2="260" y1="494" y2="494"/><text class="col" x="76" y="511">dzien_tygodnia</text>
+</g>
+<!-- sprzedaz (fakty) -->
+<text class="cap capf" x="340" y="182">TABELA FAKTÓW</text>
+<rect class="box fact" x="340" y="190" width="220" height="164" rx="8"/>
+<path class="head" d="M348 190h204a8 8 0 0 1 8 8v26h-220v-26a8 8 0 0 1 8-8z"/>
+<text class="headtxt" x="352" y="212">sprzedaz</text>
+<text class="key pk" x="352" y="241">PK</text><text class="col" x="376" y="241">id_transakcji</text>
+<line class="sep" x1="340" x2="560" y1="250" y2="250"/><text class="key fk" x="352" y="267">FK</text><text class="col" x="376" y="267">data_sprzedazy</text>
+<line class="sep" x1="340" x2="560" y1="276" y2="276"/><text class="key fk" x="352" y="293">FK</text><text class="col" x="376" y="293">id_sklepu</text>
+<line class="sep" x1="340" x2="560" y1="302" y2="302"/><text class="key fk" x="352" y="319">FK</text><text class="col" x="376" y="319">id_produktu</text>
+<line class="sep" x1="340" x2="560" y1="328" y2="328"/><text class="col" x="376" y="345">ilosc</text>
+<!-- sklepy -->
+<text class="cap" x="640" y="142">WYMIAR: GDZIE?</text>
+<rect class="box" x="640" y="150" width="220" height="164" rx="8"/>
+<path class="head" d="M648 150h204a8 8 0 0 1 8 8v26h-220v-26a8 8 0 0 1 8-8z"/>
+<text class="headtxt" x="652" y="172">sklepy</text>
+<text class="key pk" x="652" y="201">PK</text><text class="col" x="676" y="201">id_sklepu</text>
+<line class="sep" x1="640" x2="860" y1="210" y2="210"/><text class="col" x="676" y="227">miasto</text>
+<line class="sep" x1="640" x2="860" y1="236" y2="236"/><text class="key fk" x="652" y="253">FK</text><text class="col" x="676" y="253">id_woj</text>
+<line class="sep" x1="640" x2="860" y1="262" y2="262"/><text class="col" x="676" y="279">data_otwarcia</text>
+<line class="sep" x1="640" x2="860" y1="288" y2="288"/><text class="col" x="676" y="305">powierzchnia_m2</text>
+<!-- wojewodztwa -->
+<text class="cap" x="640" y="402">WYMIAR SKLEPÓW</text>
+<rect class="box" x="640" y="410" width="220" height="112" rx="8"/>
+<path class="head" d="M648 410h204a8 8 0 0 1 8 8v26h-220v-26a8 8 0 0 1 8-8z"/>
+<text class="headtxt" x="652" y="432">wojewodztwa</text>
+<text class="key pk" x="652" y="461">PK</text><text class="col" x="676" y="461">id_woj</text>
+<line class="sep" x1="640" x2="860" y1="470" y2="470"/><text class="col" x="676" y="487">nazwa</text>
+<line class="sep" x1="640" x2="860" y1="496" y2="496"/><text class="col" x="676" y="513">ludnosc_2024</text>
+</svg>
+</div>
+<div class="legend"><span><span class="badge pk">PK</span> klucz główny</span><span><span class="badge fk">FK</span> klucz obcy</span><span><b>1 — ∗</b> jeden do wielu</span></div>
+<ul>
+<li><b>W środku jest tabela faktów</b> <code>sprzedaz</code>. Jeden wiersz to jedna transakcja: kiedy, gdzie, co i ile sztuk.</li>
+<li><b>Dookoła są tabele wymiarów.</b> Opisują, co sprzedano (<code>produkty</code>), kiedy (<code>kalendarz</code>) i gdzie (<code>sklepy</code>).</li>
+<li><b>Klucz główny (PK)</b> to kolumna, w której każda wartość występuje tylko raz. Wskazuje dokładnie jeden wiersz, na przykład jeden sklep.</li>
+<li><b>Klucz obcy (FK)</b> wskazuje wiersz w innej tabeli. Kolumna <code>id_sklepu</code> w tabeli <code>sprzedaz</code> mówi, w którym sklepie była transakcja.</li>
+<li><b>1 — ∗ to relacja jeden do wielu.</b> Jeden sklep ma wiele transakcji, ale każda transakcja odbyła się w jednym sklepie.</li>
+<li><b>Tabela <code>wojewodztwa</code> łączy się ze sklepami, a nie ze sprzedażą.</b> Gdy wymiar ma własny wymiar, schemat nazywa się płatkiem śniegu.</li>
+<li>Ceny nie ma w tabeli <code>sprzedaz</code>. Jest zapisana raz, w tabeli <code>produkty</code>. Żeby policzyć przychód, trzeba połączyć obie tabele.</li>
+</ul>
+</section>
+
+<section class="panel">
+<h2>Tabele w bazie: pierwsze wiersze</h2>
+<div class="tables" id="introTables"><p class="meta">Ładowanie bazy…</p></div>
+</section>
+<a class="btn go" href="#kurs">Dalej: krótki kurs SQL →</a>
+</div>
+<div id="kurs" hidden>
+<section class="panel">
+<h2>Krótki kurs SQL</h2>
+<p>SQL to język, w którym zadajemy pytania bazie danych. Pytanie nazywa się <b>zapytaniem</b>. Każdy przykład poniżej możesz uruchomić, a potem zmienić i uruchomić jeszcze raz. Nic nie zepsujesz: baza się nie zmienia.</p>
+</section>
+<div id="lessons"></div>
+<section class="panel">
+<h2>Ściąga: kolejność części zapytania</h2>
+<pre class="cheat">SELECT   kolumny           -- co pokazać
+FROM     tabela            -- skąd
+JOIN     druga_tabela ON …  -- z czym połączyć
+WHERE    warunek           -- które wiersze
+GROUP BY kolumna           -- jak pogrupować
+ORDER BY kolumna DESC      -- jak posortować
+LIMIT    10                -- ile wierszy pokazać</pre>
+<p class="meta">Części, których nie potrzebujesz, pomijasz. Kolejność musi zostać taka jak w ściądze.</p>
+</section>
+<a class="btn go" href="#zadania">Dalej: zadania →</a>
+</div>
+<main id="work" hidden>
+<p class="sub" style="grid-column:1/-1;margin:0">Wybierz zadanie, napisz zapytanie i kliknij „Uruchom”. „Sprawdź” porówna Twój wynik z oczekiwanym.</p>
 <section class="panel" aria-label="Zadania">
 <h2>Zadania</h2>
 <div id="tasks"></div>
@@ -66,7 +235,7 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
 <div class="panel">
 <p class="prompt" id="prompt">Ładowanie bazy…</p>
 <label for="sql" class="meta">Twoje zapytanie</label>
-<textarea id="sql" spellcheck="false">SELECT * FROM produkty;</textarea>
+<textarea id="sql" spellcheck="false" placeholder="Tu wpisz zapytanie, np. SELECT …"></textarea>
 <div class="bar">
 <button class="btn" id="run">Uruchom</button>
 <button class="btn sec" id="check">Sprawdź</button>
@@ -78,6 +247,7 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
 </div>
 <div class="panel" style="margin-top:16px">
 <h2>Tabele w bazie</h2>
+<p class="meta" style="margin-top:0">Pierwsze 3 wiersze każdej tabeli. Schemat połączeń jest w zakładce <a href="#">O bazie</a>.</p>
 <div class="tables" id="tables"></div>
 </div>
 </section>
@@ -131,11 +301,64 @@ function check(){
 function load(D){
   const types={wojewodztwa:'id_woj STRING, nazwa STRING, ludnosc_2024 INT',sklepy:'id_sklepu STRING, miasto STRING, id_woj STRING, data_otwarcia STRING, powierzchnia_m2 INT',produkty:'id_produktu STRING, nazwa STRING, kategoria STRING, cena NUMBER',kalendarz:'data_dnia STRING, rok INT, miesiac INT, nazwa_miesiaca STRING, kwartal INT, dzien_tygodnia STRING',sprzedaz:'id_transakcji STRING, data_sprzedazy STRING, id_sklepu STRING, id_produktu STRING, ilosc INT'};
   for(const t in types){alasql(`CREATE TABLE ${t} (${types[t]})`);const {cols,rows}=D[t];alasql.tables[t].data=rows.map(r=>Object.fromEntries(cols.map((c,i)=>[c,r[i]])))}
-  $('tables').innerHTML=Object.keys(types).map(t=>`<div><b>${esc(t)}</b> <span class="meta">(${D[t].rows.length} wierszy)</span><br><span class="cols">${esc(D[t].cols.join(', '))}</span></div>`).join('');
-  renderTasks(); run();
+  const PK={wojewodztwa:'id_woj',sklepy:'id_sklepu',produkty:'id_produktu',kalendarz:'data_dnia',sprzedaz:'id_transakcji'};
+  const order=['sprzedaz','produkty','kalendarz','sklepy','wojewodztwa'];
+  const mini=order.map(t=>{const {cols,rows}=D[t];
+    return `<div class="mini"><h3>${esc(t)} <span>(${rows.length} wierszy)</span></h3><div class="scroll"><table><thead><tr>${cols.map(c=>`<th${c===PK[t]?' class="pk"':''}>${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows.slice(0,3).map(r=>`<tr>${r.map(v=>`<td${typeof v==='number'?' class="num"':''}>${esc(typeof v==='number'?String(v).replace('.',','):v)}</td>`).join('')}</tr>`).join('')}<tr class="more"><td colspan="${cols.length}">… i jeszcze ${rows.length-3} wierszy</td></tr></tbody></table></div></div>`}).join('');
+  $('tables').innerHTML=mini; $('introTables').innerHTML=mini;
+  renderTasks();
 }
 $('tasks').addEventListener('click',e=>{const b=e.target.closest('button.pick');if(!b)return;cur=+b.dataset.i;renderTasks();$('sql').focus()});
 $('run').addEventListener('click',run);
+function view(){const h=location.hash, v=h==='#zadania'?'work':h==='#kurs'?'kurs':'intro';
+  for(const id of ['intro','kurs','work']) $(id).hidden=id!==v;
+  document.querySelectorAll('.tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
+  window.scrollTo(0,0)}
+window.addEventListener('hashchange',view);view();
+const LESSONS=[
+{h:'Wszystko z jednej tabeli: SELECT * FROM',
+ p:`<p>Najprostsze zapytanie ma dwie części. <code>SELECT</code> mówi, <b>co</b> chcemy zobaczyć. <code>FROM</code> mówi, <b>z której tabeli</b>. Gwiazdka <code>*</code> znaczy „wszystkie kolumny”.</p><p>Czytamy to jak zdanie: „wybierz wszystkie kolumny z tabeli produkty”.</p>`,
+ q:'SELECT * FROM produkty',
+ a:`<p>Wynik ma 12 wierszy, czyli wszystkie produkty sieci. Średnik na końcu zapytania jest dozwolony, ale tutaj nie jest potrzebny.</p>`},
+{h:'Tylko wybrane kolumny',
+ p:`<p>Zamiast gwiazdki możemy wypisać nazwy kolumn, które nas interesują, oddzielone przecinkami. Kolumny pojawią się w wyniku w tej kolejności, w jakiej je wpiszemy.</p>`,
+ q:'SELECT nazwa, cena FROM produkty',
+ a:`<p>Spróbuj: zamień kolejność na <code>cena, nazwa</code> albo dopisz <code>kategoria</code>.</p>`},
+{h:'Tylko niektóre wiersze: WHERE',
+ p:`<p><code>WHERE</code> to filtr. Zostają tylko wiersze, które spełniają warunek. Liczby porównujemy znakami <code>&gt;</code>, <code>&lt;</code>, <code>=</code>, <code>&gt;=</code>, <code>&lt;=</code>.</p>`,
+ q:'SELECT nazwa, cena FROM produkty WHERE cena > 50',
+ a:`<p>Tekst piszemy w apostrofach, dokładnie tak jak w tabeli (wielkie i małe litery mają znaczenie). Spróbuj: <code>SELECT * FROM produkty WHERE kategoria = 'Komiksy'</code>.</p>`},
+{h:'Sortowanie: ORDER BY',
+ p:`<p><code>ORDER BY</code> układa wiersze według wybranej kolumny. Domyślnie od najmniejszej wartości do największej. Dopisek <code>DESC</code> odwraca kolejność: od największej.</p>`,
+ q:'SELECT nazwa, cena FROM produkty ORDER BY cena DESC',
+ a:`<p>Na górze jest najdroższy produkt. <code>ORDER BY</code> piszemy na końcu zapytania, po <code>WHERE</code>.</p>`},
+{h:'Liczenie i sumowanie: COUNT i SUM',
+ p:`<p>Zamiast pokazywać wiersze, baza może je policzyć. <code>COUNT(*)</code> liczy wiersze. <code>SUM(kolumna)</code> dodaje wartości z kolumny. <code>AS</code> nadaje kolumnie wyniku czytelną nazwę.</p>`,
+ q:'SELECT COUNT(*) AS liczba_transakcji, SUM(ilosc) AS sztuki FROM sprzedaz',
+ a:`<p>Wynik to jeden wiersz: tyle było wszystkich transakcji i tyle sztuk sprzedano. Podobnie działają <code>AVG</code> (średnia), <code>MIN</code> i <code>MAX</code>.</p>`},
+{h:'Grupowanie: GROUP BY',
+ p:`<p>Często chcemy policzyć coś osobno dla każdej grupy, na przykład dla każdej kategorii. <code>GROUP BY</code> dzieli wiersze na grupy, a <code>COUNT</code> albo <code>SUM</code> liczy wynik dla każdej grupy.</p><p>Zasada: kolumna, po której grupujemy, musi być też w <code>SELECT</code>.</p>`,
+ q:'SELECT kategoria, COUNT(*) AS liczba_produktow, AVG(cena) AS srednia_cena\nFROM produkty\nGROUP BY kategoria',
+ a:`<p>Każda kategoria to jeden wiersz wyniku. Zapytanie można pisać w kilku linijkach: baza czyta je tak samo, a człowiekowi łatwiej.</p>`},
+{h:'Łączenie tabel: JOIN',
+ p:`<p>W tabeli <code>sprzedaz</code> jest tylko kod produktu, na przykład <code>P04</code>. Nazwa i cena są w tabeli <code>produkty</code>. <code>JOIN</code> dokleja do każdego wiersza sprzedaży pasujący wiersz z produktów.</p><p><code>ON</code> mówi, po czym łączymy: kod produktu w sprzedaży = kod produktu w produktach. Krótkie nazwy <code>s</code> i <code>p</code> (po <code>AS</code>) oszczędzają pisania: <code>p.cena</code> znaczy „kolumna cena z tabeli p”.</p>`,
+ q:'SELECT s.id_transakcji, s.ilosc, p.nazwa, p.cena\nFROM sprzedaz AS s\nJOIN produkty AS p ON s.id_produktu = p.id_produktu\nLIMIT 10',
+ a:`<p><code>LIMIT 10</code> pokazuje tylko pierwsze 10 wierszy, żeby wynik był krótki. Bez niego dostaniesz wszystkie transakcje.</p>`},
+{h:'Wszystko razem: JOIN i GROUP BY',
+ p:`<p>Teraz możemy zadać pytanie, na które jedna tabela nie odpowie: <b>ile sztuk sprzedano z każdego produktu, z nazwą produktu?</b> Łączymy tabele, grupujemy po nazwie i sumujemy sztuki.</p>`,
+ q:'SELECT p.nazwa, SUM(s.ilosc) AS sztuki\nFROM sprzedaz AS s\nJOIN produkty AS p ON s.id_produktu = p.id_produktu\nGROUP BY p.nazwa\nORDER BY sztuki DESC',
+ a:`<p>Na górze najczęściej kupowany produkt. Przy łączeniu warto pamiętać: jeśli klucz w tabeli, którą doklejamy, powtarza się, wiersze się podwoją. W zadaniach sprawdzisz, czy w tej bazie tak się dzieje.</p>`},
+];
+$('lessons').innerHTML=LESSONS.map((l,i)=>`<section class="panel lesson"><h2><span class="lnum">${i+1}</span>${esc(l.h)}</h2>${l.p}
+<textarea id="lq${i}" spellcheck="false" rows="${l.q.split('\n').length+1}" aria-label="Zapytanie z przykładu ${i+1}">${esc(l.q)}</textarea>
+<div class="bar"><button class="btn" data-run="${i}">Uruchom przykład</button><button class="btn sec" data-reset="${i}">Przywróć przykład</button></div>
+<p class="msg" id="lm${i}" role="status"></p><div class="scroll" id="lo${i}" hidden></div><p class="meta" id="lc${i}"></p>${l.a}</section>`).join('');
+$('lessons').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.reset!==undefined){const i=+b.dataset.reset;$('lq'+i).value=LESSONS[i].q;$('lo'+i).hidden=true;$('lm'+i).textContent='';$('lc'+i).textContent='';return}
+  if(b.dataset.run===undefined)return;const i=+b.dataset.run;
+  try{const r=exec($('lq'+i).value);$('lm'+i).className='msg';$('lm'+i).textContent='';$('lo'+i).hidden=false;$('lo'+i).innerHTML=table(r);$('lc'+i).textContent=`Wierszy: ${r.length}`}
+  catch(err){$('lo'+i).hidden=true;$('lc'+i).textContent='';$('lm'+i).className='msg err';$('lm'+i).textContent='Błąd: '+err.message}});
+
 $('check').addEventListener('click',check);
 $('clear').addEventListener('click',()=>{$('sql').value='';$('out').innerHTML='';$('msg').textContent='';$('count').textContent='';$('sql').focus()});
 $('sql').addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();run()}});
