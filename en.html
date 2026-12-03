@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Intro to SQL: Mrs Zosia’s Bookshops</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: spokojna pracownia, zeszyt ćwiczeń z SQL dla początkujących
+   IDEA: karta z zadaniami obok tablicy z wynikami, jak ćwiczenia przy biurku
+   PICTURE: edytor zapytania i tabela wyniku, duże, na górze
+   COLOUR and TYPE: jasne tło #F6F3EE, granat #1F2A44, akcent ceglasty #B4441F; DM Sans + JetBrains Mono
+   LAYOUT: lewa kolumna zadania, prawa edytor i wynik; na telefonie jedno pod drugim */
+:root{color-scheme:light dark;--bg:light-dark(#F6F3EE,#161c2b);--card:light-dark(#FBFAF7,#1f2738);--ink:light-dark(#1F2A44,#E9E6DF);--soft:light-dark(#4A5568,#B9BFCC);--line:light-dark(#D8D1C5,#33405a);--acc:light-dark(#B4441F,#F2A385);--ok:light-dark(#2F6B3A,#8ED39A)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'DM Sans',Arial,sans-serif;overflow-x:clip}
+header{padding:28px max(5vw,16px) 8px}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.1;margin:0 0 6px}
+.sub{color:var(--soft);margin:0;max-width:70ch}
+main{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:24px;padding:16px max(5vw,16px) 40px;max-width:1400px}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+h2{font-size:20px;margin:0 0 10px}
+.task{border-top:1px solid var(--line);padding:12px 0}
+.task:first-of-type{border-top:0}
+.task button.pick{all:unset;cursor:pointer;display:flex;gap:10px;align-items:baseline;width:100%}
+.task .n{font:600 14px 'JetBrains Mono',monospace;color:var(--acc);min-width:24px}
+.task.active .t{font-weight:700}
+.task .st{margin-left:auto;font-size:14px;color:var(--ok);white-space:nowrap}
+.lvl{font-size:13px;color:var(--soft);margin:14px 0 4px;font-weight:700}
+details{margin:6px 0 0 34px;font-size:14px;color:var(--soft)}
+details code{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--ink);white-space:pre-wrap}
+textarea{width:100%;min-height:150px;font:15px/1.5 'JetBrains Mono',monospace;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;resize:vertical}
+textarea:focus,button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+.btn{font:600 16px 'DM Sans',Arial,sans-serif;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+.btn.sec{background:transparent;color:var(--ink)}
+.msg{min-height:24px;font-weight:500}
+.msg.ok{color:var(--ok)}.msg.err{color:var(--acc)}
+.scroll{overflow-x:auto;max-height:420px;overflow-y:auto;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{position:sticky;top:0;background:var(--card);font-weight:700}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.meta{font-size:13px;color:var(--soft);margin-top:6px}
+.tables{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-top:8px}
+.mini h3{font:600 15px 'JetBrains Mono',monospace;margin:0 0 4px}
+.mini h3 span{font:400 13px 'DM Sans',Arial,sans-serif;color:var(--soft)}
+.mini .scroll{max-height:none}
+.mini table{font-size:13px}
+.mini th{font-family:'JetBrains Mono',monospace;font-weight:600}
+.mini td{font-family:'JetBrains Mono',monospace;color:var(--soft)}
+.mini th.pk{color:var(--acc)}
+.mini tr.more td{font-family:'DM Sans',Arial,sans-serif;font-style:italic;text-align:right}
+#intro{padding:8px max(5vw,16px) 48px;max-width:1100px}
+#intro .panel{margin-top:18px}
+#intro p,#intro li{max-width:72ch}
+#intro ul{padding-left:20px;margin:8px 0}
+#intro li{margin:6px 0}
+.facts{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 4px}
+.facts div{border:1px solid var(--line);border-radius:10px;padding:8px 14px;background:var(--bg)}
+.facts b{display:block;font-size:22px;line-height:1.1}
+.facts span{font-size:13px;color:var(--soft)}
+.schema{overflow-x:auto}
+.schema svg{display:block;width:100%;min-width:640px;height:auto}
+.schema .box{fill:var(--card);stroke:var(--line);stroke-width:1.5}
+.schema .fact{stroke:var(--acc);stroke-width:2.5}
+.schema .head{fill:var(--ink)}
+.schema .headtxt{fill:var(--bg);font:600 15px 'JetBrains Mono',monospace}
+.schema .col{fill:var(--ink);font:13px 'JetBrains Mono',monospace}
+.schema .key{font:700 10px 'DM Sans',Arial,sans-serif}
+.schema .pk{fill:var(--acc)}.schema .fk{fill:var(--soft)}
+.schema .sep{stroke:var(--line);stroke-width:1}
+.schema .rel{fill:none;stroke:var(--soft);stroke-width:2}
+.schema .card{fill:var(--soft);font:700 14px 'DM Sans',Arial,sans-serif}
+.schema .cap{fill:var(--soft);font:700 11px 'DM Sans',Arial,sans-serif;letter-spacing:.06em}
+.schema .capf{fill:var(--acc)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--soft);margin-top:8px}
+.badge{display:inline-block;font:700 10px 'DM Sans',Arial,sans-serif;border-radius:4px;padding:1px 5px;color:#fff;vertical-align:1px}
+.badge.pk{background:var(--acc)}.badge.fk{background:var(--soft)}
+.go{margin-top:22px}
+.back{all:unset;cursor:pointer;color:var(--acc);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+[hidden]{display:none!important}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0}
+.tabs a{color:var(--ink);text-decoration:none;font-weight:600;padding:9px 16px;border:1px solid var(--line);border-radius:999px;background:var(--card)}
+.tabs a.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+a.btn{display:inline-flex;align-items:center;text-decoration:none}
+#kurs{padding:8px max(5vw,16px) 48px;max-width:1100px}
+#kurs .panel{margin-top:18px}
+#kurs p,#kurs li{max-width:72ch}
+.lesson .lnum{font:600 14px 'JetBrains Mono',monospace;color:var(--acc);margin-right:8px}
+.lesson textarea{min-height:0}
+.lesson .scroll{max-height:320px}
+.cheat{font:14px/1.6 'JetBrains Mono',monospace;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px;overflow-x:auto;margin:6px 0}
+code{font-family:'JetBrains Mono',monospace;font-size:.92em}
+.prompt{font-size:17px;margin:0 0 8px}
+.lesson .lnum{font:600 14px 'JetBrains Mono',monospace;color:var(--acc);margin-right:8px}
+.card textarea{min-height:0}
+.card .scroll{max-height:320px}
+.card.ex{border-left:4px solid var(--acc)}
+.page details{margin-left:0}
+.card .tag{font:700 12px 'DM Sans',Arial,sans-serif;letter-spacing:.06em;color:var(--acc);text-transform:uppercase;margin:0 0 4px}
+.card .done{color:var(--ok);font-size:15px;font-weight:600;margin-left:8px}
+.card details{margin:8px 0 0;font-size:15px;color:var(--ink)}
+.card details summary{cursor:pointer;color:var(--soft);font-weight:600}
+.card details pre{font:14px/1.5 'JetBrains Mono',monospace;white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:6px 0 0}
+.page{padding:8px max(5vw,16px) 48px;max-width:1100px}
+.page .panel{margin-top:18px}
+.page p,.page li{max-width:72ch}
+.cheat{font:14px/1.6 'JetBrains Mono',monospace;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px;overflow-x:auto;margin:6px 0}
+code{font-family:'JetBrains Mono',monospace;font-size:.92em}
+details.remind{margin-top:10px}
+details.remind summary{cursor:pointer;font-weight:600;color:var(--acc)}
+.quick{margin-top:16px;padding-top:12px;border-top:1px dashed var(--line)}
+.qq{margin:10px 0 14px}
+.qq label{display:block;font-weight:600;margin-bottom:6px}
+.qrow{display:flex;gap:10px;flex-wrap:wrap}
+.qrow input{flex:1 1 220px;max-width:360px;font:16px 'DM Sans',Arial,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:0 12px;min-height:44px}
+.qrow input:focus{outline:3px solid var(--acc);outline-offset:2px}
+.qq .msg{margin:6px 0 0;min-height:0}
+.lang{margin:0 0 6px;font-size:14px}.lang a{color:var(--acc);font-weight:600}
+.links{list-style:none;padding:0;margin:10px 0 0}
+.links li{border-top:1px solid var(--line);padding:12px 0;max-width:none}
+.links li:first-child{border-top:0}
+.links a{color:var(--acc);font-weight:700;font-size:17px}
+</style>
+</head>
+<body>
+<header>
+<p class="lang"><a href="index.html">Wersja polska</a></p>
+<h1>Intro to SQL: Mrs Zosia’s Bookshops</h1>
+<nav class="tabs" aria-label="Parts of the page">
+<a href="#" data-v="intro">1. The database</a>
+<a href="#kurs" data-v="kurs">2. SQL course and exercises</a>
+<a href="#analiza" data-v="analiza">3. Step-by-step analysis</a>
+<a href="#wiecej" data-v="wiecej">4. More challenges</a>
+</nav>
+</header>
+<div id="intro">
+<section class="panel">
+<h2>What is in the database?</h2>
+<p><i>Mrs Zosia’s Bookshops</i> (Księgarnie pani Zosi) is, sadly, a made-up chain of bookshops. It has 10 shops in 10 large Polish cities. The first one opened in Warsaw in 2015, the newest one in Białystok at the end of 2024.</p>
+<p>The shops sell 12 products in four categories: books, comics, board games and stationery. The cheapest is a notebook for 6.50 zł, the most expensive a board game for 129 zł.</p>
+<p>Every sale from 2025 goes into the database: on which day, in which shop, which product and how many items. The database also holds the population of every region (voivodeship), so that sales can be compared with the size of the region.</p>
+<div class="facts">
+<div><b>10</b><span>shops</span></div>
+<div><b>12</b><span>products</span></div>
+<div><b>4</b><span>categories</span></div>
+<div><b>1845</b><span>transactions in 2025</span></div>
+</div>
+<p class="meta">The chain and its sales are made up for these exercises. The population of the regions comes from Eurostat (1 January 2024). Prices are in Polish złoty (zł).</p>
+</section>
+
+<section class="panel">
+<h2>Polish names in the database</h2>
+<p>The database is Polish, so table names, column names and values are in Polish. In your queries, write them exactly as they are in the database, for example <code>WHERE kategoria = 'Komiksy'</code>.</p>
+<ul>
+<li><b>Tables:</b> <code>sprzedaz</code> = sales, <code>sklepy</code> = shops, <code>produkty</code> = products, <code>kalendarz</code> = calendar, <code>wojewodztwa</code> = regions (voivodeships)</li>
+<li><b>Columns:</b> <code>id_transakcji</code> = transaction id, <code>data_sprzedazy</code> = date of sale, <code>id_sklepu</code> = shop id, <code>id_produktu</code> = product id, <code>ilosc</code> = quantity, <code>miasto</code> = city, <code>id_woj</code> = region code, <code>data_otwarcia</code> = opening date, <code>powierzchnia_m2</code> = floor area in m², <code>nazwa</code> = name, <code>kategoria</code> = category, <code>cena</code> = price, <code>data_dnia</code> = date, <code>rok</code> = year, <code>miesiac</code> = month, <code>nazwa_miesiaca</code> = month name, <code>kwartal</code> = quarter, <code>dzien_tygodnia</code> = day of the week, <code>ludnosc_2024</code> = population in 2024</li>
+<li><b>Categories:</b> <code>Książki</code> = books, <code>Komiksy</code> = comics, <code>Gry planszowe</code> = board games, <code>Papiernicze</code> = stationery</li>
+<li><b>In results:</b> <code>przychod</code> = revenue, <code>sztuki</code> = items, <code>liczba</code> = number, <code>srednia</code> = average</li>
+</ul>
+</section>
+
+<section class="panel">
+<h2>Star schema: how the tables are connected</h2>
+<div class="schema">
+<svg viewBox="0 0 900 540" role="img" aria-label="Star schema: the table sprzedaz in the middle, connected to the tables produkty, kalendarz and sklepy; the table sklepy connected to the table wojewodztwa">
+<!-- linie relacji -->
+<path class="rel" d="M340 315 H300 V427 H260"/>
+<path class="rel" d="M340 263 H300 V87 H260"/>
+<path class="rel" d="M560 289 H600 V197 H640"/>
+<path class="rel" d="M860 249 H885 V457 H860"/>
+<text class="card" x="266" y="419">1</text><text class="card" x="318" y="307">∗</text>
+<text class="card" x="266" y="79">1</text><text class="card" x="318" y="255">∗</text>
+<text class="card" x="626" y="189">1</text><text class="card" x="568" y="281">∗</text>
+<text class="card" x="867" y="449">1</text><text class="card" x="866" y="241">∗</text>
+<g transform="translate(0,340)"><!-- produkty -->
+<text class="cap" x="40" y="32">DIMENSION: WHAT?</text>
+<rect class="box" x="40" y="40" width="220" height="138" rx="8"/>
+<path class="head" d="M48 40h204a8 8 0 0 1 8 8v26h-220v-26a8 8 0 0 1 8-8z"/>
+<text class="headtxt" x="52" y="62">produkty</text>
+<text class="key pk" x="52" y="91">PK</text><text class="col" x="76" y="91">id_produktu</text>
+<line class="sep" x1="40" x2="260" y1="100" y2="100"/><text class="col" x="76" y="117">nazwa</text>
+<line class="sep" x1="40" x2="260" y1="126" y2="126"/><text class="col" x="76" y="143">kategoria</text>
+<line class="sep" x1="40" x2="260" y1="152" y2="152"/><text class="col" x="76" y="169">cena</text>
+</g>
+<g transform="translate(0,-290)"><!-- kalendarz -->
+<text class="cap" x="40" y="322">DIMENSION: WHEN?</text>
+<rect class="box" x="40" y="330" width="220" height="190" rx="8"/>
+<path class="head" d="M48 330h204a8 8 0 0 1 8 8v26h-220v-26a8 8 0 0 1 8-8z"/>
+<text class="headtxt" x="52" y="352">kalendarz</text>
+<text class="key pk" x="52" y="381">PK</text><text class="col" x="76" y="381">data_dnia</text>
+<line class="sep" x1="40" x2="260" y1="390" y2="390"/><text class="col" x="76" y="407">rok</text>
+<line class="sep" x1="40" x2="260" y1="416" y2="416"/><text class="col" x="76" y="433">miesiac</text>
+<line class="sep" x1="40" x2="260" y1="442" y2="442"/><text class="col" x="76" y="459">nazwa_miesiaca</text>
+<line class="sep" x1="40" x2="260" y1="468" y2="468"/><text class="col" x="76" y="485">kwartal</text>
+<line class="sep" x1="40" x2="260" y1="494" y2="494"/><text class="col" x="76" y="511">dzien_tygodnia</text>
+</g>
+<!-- sprzedaz (fakty) -->
+<text class="cap capf" x="340" y="182">FACT TABLE</text>
+<rect class="box fact" x="340" y="190" width="220" height="164" rx="8"/>
+<path class="head" d="M348 190h204a8 8 0 0 1 8 8v26h-220v-26a8 8 0 0 1 8-8z"/>
+<text class="headtxt" x="352" y="212">sprzedaz</text>
+<text class="key pk" x="352" y="241">PK</text><text class="col" x="376" y="241">id_transakcji</text>
+<line class="sep" x1="340" x2="560" y1="250" y2="250"/><text class="key fk" x="352" y="267">FK</text><text class="col" x="376" y="267">data_sprzedazy</text>
+<line class="sep" x1="340" x2="560" y1="276" y2="276"/><text class="key fk" x="352" y="293">FK</text><text class="col" x="376" y="293">id_sklepu</text>
+<line class="sep" x1="340" x2="560" y1="302" y2="302"/><text class="key fk" x="352" y="319">FK</text><text class="col" x="376" y="319">id_produktu</text>
+<line class="sep" x1="340" x2="560" y1="328" y2="328"/><text class="col" x="376" y="345">ilosc</text>
+<!-- sklepy -->
+<text class="cap" x="640" y="142">DIMENSION: WHERE?</text>
+<rect class="box" x="640" y="150" width="220" height="164" rx="8"/>
+<path class="head" d="M648 150h204a8 8 0 0 1 8 8v26h-220v-26a8 8 0 0 1 8-8z"/>
+<text class="headtxt" x="652" y="172">sklepy</text>
+<text class="key pk" x="652" y="201">PK</text><text class="col" x="676" y="201">id_sklepu</text>
+<line class="sep" x1="640" x2="860" y1="210" y2="210"/><text class="col" x="676" y="227">miasto</text>
+<line class="sep" x1="640" x2="860" y1="236" y2="236"/><text class="key fk" x="652" y="253">FK</text><text class="col" x="676" y="253">id_woj</text>
+<line class="sep" x1="640" x2="860" y1="262" y2="262"/><text class="col" x="676" y="279">data_otwarcia</text>
+<line class="sep" x1="640" x2="860" y1="288" y2="288"/><text class="col" x="676" y="305">powierzchnia_m2</text>
+<!-- wojewodztwa -->
+<text class="cap" x="640" y="402">DIMENSION OF SHOPS</text>
+<rect class="box" x="640" y="410" width="220" height="112" rx="8"/>
+<path class="head" d="M648 410h204a8 8 0 0 1 8 8v26h-220v-26a8 8 0 0 1 8-8z"/>
+<text class="headtxt" x="652" y="432">wojewodztwa</text>
+<text class="key pk" x="652" y="461">PK</text><text class="col" x="676" y="461">id_woj</text>
+<line class="sep" x1="640" x2="860" y1="470" y2="470"/><text class="col" x="676" y="487">nazwa</text>
+<line class="sep" x1="640" x2="860" y1="496" y2="496"/><text class="col" x="676" y="513">ludnosc_2024</text>
+</svg>
+</div>
+<div class="legend"><span><span class="badge pk">PK</span> primary key</span><span><span class="badge fk">FK</span> foreign key</span><span><b>1 — ∗</b> one-to-many</span></div>
+<ul>
+<li><b>In the middle is the fact table</b> <code>sprzedaz</code> (sales). One row is one transaction: when, where, what and how many items.</li>
+<li><b>Around it are the dimension tables.</b> They describe what was sold (<code>produkty</code>), when (<code>kalendarz</code>) and where (<code>sklepy</code>).</li>
+<li><b>A primary key (PK)</b> is a column in which every value appears only once. It points to exactly one row, for example one shop.</li>
+<li><b>A foreign key (FK)</b> points to a row in another table. The column <code>id_sklepu</code> in the table <code>sprzedaz</code> tells us in which shop the transaction took place.</li>
+<li><b>1 — ∗ is a one-to-many relationship.</b> One shop has many transactions, but each transaction took place in one shop.</li>
+<li><b>The table <code>wojewodztwa</code> is joined to the shops, not to the sales.</b> When a dimension has its own dimension, the schema is called a snowflake.</li>
+<li>The price is not in the table <code>sprzedaz</code>. It is stored once, in the table <code>produkty</code>. To calculate revenue, we have to join the two tables.</li>
+</ul>
+</section>
+
+<section class="panel">
+<h2>Tables in the database: the first rows</h2>
+<div class="tables" id="introTables"><p class="meta">Loading the database…</p></div>
+</section>
+<a class="btn go" href="#kurs">Next: SQL course and exercises →</a>
+</div>
+
+<div id="kurs" class="page" hidden>
+<div id="kursCards"></div>
+<section class="panel">
+<h2>Cheat sheet: the order of the parts of a query</h2>
+<pre class="cheat">SELECT   columns            -- what to show
+FROM     table              -- where from
+JOIN     other_table ON …   -- what to join
+WHERE    condition          -- which rows
+GROUP BY column             -- how to group
+HAVING   condition          -- which groups
+ORDER BY column DESC        -- how to sort
+LIMIT    10                 -- how many rows to show</pre>
+<p class="meta">Leave out the parts you do not need. The order must stay as in the cheat sheet.</p>
+</section>
+<a class="btn go" href="#analiza">Next: step-by-step analysis →</a>
+</div>
+<div id="analiza" class="page" hidden>
+<section class="panel">
+<h2>Step-by-step analysis: where does the chain sell the most?</h2>
+<p>The management asks: <b>in which region do we sell the most per 1,000 inhabitants?</b> We will answer in a few steps. Each step is one query. Each query usually builds on the previous one, so it is worth copying your code from step to step.</p>
+<p>On the way, we will check that the numbers add up. This is the most important habit in working with data.</p>
+</section>
+<div id="analizaCards"></div>
+<a class="btn go" href="#wiecej">Next: more challenges →</a>
+</div>
+<div id="wiecej" class="page" hidden>
+<section class="panel">
+<h2>Want to practise more?</h2>
+<p>Three free SQL challenges in the browser.</p>
+<ul class="links">
+<li><a href="https://mystery.knightlab.com/" target="_blank" rel="noopener">SQL Murder Mystery (Knight Lab)</a><br>A murder has taken place in SQL City. Search the police database, question the witnesses and find the killer. You will need <code>WHERE</code>, <code>JOIN</code> and <code>ORDER BY</code>.</li>
+<li><a href="https://sql-island.informatik.uni-kl.de/" target="_blank" rel="noopener">SQL Island</a><br>An adventure game: after a plane crash you are stuck on an island, and the only way off is through SQL queries. It starts from zero.</li>
+<li><a href="https://sqlbolt.com/" target="_blank" rel="noopener">SQLBolt</a><br>Short lessons with exercises, from <code>SELECT</code> to joining tables and grouping. Good for revision, step by step.</li>
+</ul>
+</section>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/alasql@4.22.1/dist/alasql.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=v=>typeof v==='number'?String(Math.round(v*100)/100):(v??'');
+
+const JOIN_SP="JOIN produkty AS p ON s.id_produktu = p.id_produktu";
+const KURS=[
+{k:'lesson',h:'Everything from one table: SELECT * FROM',
+ p:`<p>The simplest query has two parts. <code>SELECT</code> says <b>what</b> we want to see. <code>FROM</code> says <b>which table</b> it comes from. The asterisk <code>*</code> means “all columns”.</p><p>Read it like a sentence: “select all columns from the table produkty (products)”.</p>`,
+ q:'SELECT * FROM produkty',
+ a:`<p>The result has 12 rows: all the products the chain sells. A semicolon at the end of a query is allowed, but not needed.</p>`},
+{k:'lesson',h:'Only some columns',
+ p:`<p>Instead of the asterisk, we can list the columns we want, separated by commas. They appear in the result in the order we type them.</p>`,
+ q:'SELECT nazwa, cena FROM produkty',
+ a:`<p>Try it: swap the order to <code>cena, nazwa</code> or add <code>kategoria</code>.</p>`},
+{k:'lesson',h:'Only some rows: WHERE',
+ p:`<p><code>WHERE</code> is a filter. Only the rows that meet the condition stay. We compare numbers with <code>&gt;</code>, <code>&lt;</code>, <code>=</code>, <code>&gt;=</code>, <code>&lt;=</code>. Text goes in single quotes, written exactly as in the table: <code>WHERE kategoria = 'Komiksy'</code>.</p><p>We join several conditions with <code>AND</code> (all must be true) or <code>OR</code> (one is enough).</p>`,
+ q:"SELECT nazwa, kategoria, cena\nFROM produkty\nWHERE kategoria = 'Książki' AND cena < 40",
+ a:`<p>Dates are stored as text in the format YYYY-MM-DD, so we can compare them too: <code>data_sprzedazy &gt;= '2025-12-01'</code> means “from 1 December”.</p>`},
+{k:'task',t:'Show only the products in the category “Gry planszowe” (board games).',hint:"A condition in WHERE, text in single quotes: WHERE kategoria = 'Gry planszowe'",sol:"SELECT * FROM produkty WHERE kategoria = 'Gry planszowe'"},
+{k:'task',t:'Show all transactions from December 2025 in which at least 3 items were bought.',hint:"Two conditions joined with AND: data_sprzedazy >= '2025-12-01' and ilosc >= 3.",sol:"SELECT * FROM sprzedaz WHERE data_sprzedazy >= '2025-12-01' AND ilosc >= 3"},
+{k:'lesson',h:'Sorting and the first rows: ORDER BY and LIMIT',
+ p:`<p><code>ORDER BY</code> sorts the rows by a chosen column, from the smallest value to the largest. Adding <code>DESC</code> reverses the order: largest first. <code>LIMIT</code> at the very end says how many rows to show.</p>`,
+ q:'SELECT nazwa, cena\nFROM produkty\nORDER BY cena DESC\nLIMIT 5',
+ a:`<p>These are the five most expensive products. The order of the parts is fixed: <code>WHERE</code>, then <code>ORDER BY</code>, then <code>LIMIT</code>.</p>`},
+{k:'task',t:'Which 3 shops have the largest floor area? Show the city and the floor area, largest first.',hint:'ORDER BY powierzchnia_m2 DESC and LIMIT 3.',sol:'SELECT miasto, powierzchnia_m2 FROM sklepy ORDER BY powierzchnia_m2 DESC LIMIT 3',ordered:true},
+{k:'lesson',h:'Counting and adding up: COUNT and SUM',
+ p:`<p>Instead of showing rows, the database can count them. <code>COUNT(*)</code> counts rows. <code>SUM(column)</code> adds up the values in a column. <code>AS</code> gives a result column a readable name.</p>`,
+ q:'SELECT COUNT(*) AS liczba_transakcji, SUM(ilosc) AS sztuki FROM sprzedaz',
+ a:`<p><code>AVG</code> (average), <code>MIN</code> and <code>MAX</code> work the same way. <code>ROUND(number, 2)</code> rounds a result to 2 decimal places.</p>`},
+{k:'task',t:'How many items (all products together) did the chain sell in December 2025?',hint:"SUM(ilosc) from the table sprzedaz, with a date condition in WHERE: data_sprzedazy >= '2025-12-01'.",sol:"SELECT SUM(ilosc) AS sztuki FROM sprzedaz WHERE data_sprzedazy >= '2025-12-01'"},
+{k:'lesson',h:'Grouping: GROUP BY',
+ p:`<p>We often want to count something separately for each group, for example for each category. <code>GROUP BY</code> splits the rows into groups, and <code>COUNT</code> or <code>SUM</code> calculates a result for each group.</p><p>Rule: the column we group by must also be in <code>SELECT</code>.</p>`,
+ q:'SELECT kategoria, COUNT(*) AS liczba_produktow, AVG(cena) AS srednia_cena\nFROM produkty\nGROUP BY kategoria',
+ a:`<p>Each category is one row of the result. A query can be written over several lines: the database reads it the same way, and it is easier for people to read.</p>`},
+{k:'task',t:'How many transactions were there in each shop? Show id_sklepu and the number of transactions, largest first.',hint:'COUNT(*) and GROUP BY id_sklepu. At the end, ORDER BY the number of transactions, descending.',sol:'SELECT id_sklepu, COUNT(*) AS transakcje FROM sprzedaz GROUP BY id_sklepu ORDER BY transakcje DESC',ordered:true},
+{k:'lesson',h:'Joining tables: JOIN',
+ p:`<p>The table <code>sprzedaz</code> (sales) holds only the product code, for example <code>P04</code>. The name and price are in the table <code>produkty</code>. <code>JOIN</code> attaches the matching product row to every sales row.</p><p><code>ON</code> says what we join on: the product code in sales = the product code in products. The short names <code>s</code> and <code>p</code> (after <code>AS</code>) save typing: <code>p.cena</code> means “the column cena from table p”.</p>`,
+ q:'SELECT s.id_transakcji, s.ilosc, p.nazwa, p.cena\nFROM sprzedaz AS s\n'+JOIN_SP+'\nLIMIT 10',
+ a:`<p>The revenue from one transaction is quantity × price, so <code>s.ilosc * p.cena</code>.</p>`},
+{k:'task',t:'What was the revenue in each product category?',hint:'Join sprzedaz with produkty (as in the example). The revenue of a category is SUM(s.ilosc * p.cena) with GROUP BY p.kategoria.',sol:'SELECT p.kategoria, ROUND(SUM(s.ilosc * p.cena), 2) AS przychod FROM sprzedaz AS s '+JOIN_SP+' GROUP BY p.kategoria'},
+{k:'task',t:'On which day of the week does the chain sell the most items? Show all days, highest sales first.',hint:'Join sprzedaz with the table kalendarz: JOIN kalendarz AS c ON s.data_sprzedazy = c.data_dnia. Then SUM(s.ilosc), GROUP BY c.dzien_tygodnia and ORDER BY descending.',sol:'SELECT c.dzien_tygodnia, SUM(s.ilosc) AS sztuki FROM sprzedaz AS s JOIN kalendarz AS c ON s.data_sprzedazy = c.data_dnia GROUP BY c.dzien_tygodnia ORDER BY sztuki DESC',ordered:true},
+{k:'lesson',h:'Several tables at once',
+ p:`<p>We can attach several tables to one table: each <code>JOIN</code> on its own line, each with its own <code>ON</code>. After that, <code>WHERE</code> and <code>GROUP BY</code> work as usual, and the conditions can use columns from different tables.</p><p>Example: how many comics were sold in each quarter? The category is in the table <code>produkty</code>, the quarter in the table <code>kalendarz</code>.</p>`,
+ q:"SELECT c.kwartal, SUM(s.ilosc) AS sztuki\nFROM sprzedaz AS s\n"+JOIN_SP+"\nJOIN kalendarz AS c ON s.data_sprzedazy = c.data_dnia\nWHERE p.kategoria = 'Komiksy'\nGROUP BY c.kwartal",
+ a:`<p>The region of a shop is in the table <code>sklepy</code> (column <code>id_woj</code>), and the name of the region is in the table <code>wojewodztwa</code>. To get to the name, we join sales with shops, and shops with regions.</p>`},
+{k:'task',t:'How many books (items) were sold in the first quarter of 2025 in the Podlaskie region?',hint:"Four joins: produkty (kategoria), kalendarz (kwartal), sklepy (id_woj) and wojewodztwa (nazwa): JOIN sklepy AS k ON s.id_sklepu = k.id_sklepu, JOIN wojewodztwa AS w ON k.id_woj = w.id_woj. Three conditions in WHERE: p.kategoria = 'Książki' AND c.kwartal = 1 AND w.nazwa = 'podlaskie'.",sol:"SELECT SUM(s.ilosc) AS sztuki\nFROM sprzedaz AS s\n"+JOIN_SP+"\nJOIN kalendarz AS c ON s.data_sprzedazy = c.data_dnia\nJOIN sklepy AS k ON s.id_sklepu = k.id_sklepu\nJOIN wojewodztwa AS w ON k.id_woj = w.id_woj\nWHERE p.kategoria = 'Książki' AND c.kwartal = 1 AND w.nazwa = 'podlaskie'"},
+{k:'task',t:'What is the national average of comics sold per shop (in items)?',hint:"Count all comics sold (SUM(s.ilosc) with WHERE p.kategoria = 'Komiksy') and divide by the number of shops. COUNT(DISTINCT s.id_sklepu) gives the number of different shops in the sales.",sol:"SELECT SUM(s.ilosc) / COUNT(DISTINCT s.id_sklepu) AS srednio_na_sklep\nFROM sprzedaz AS s\n"+JOIN_SP+"\nWHERE p.kategoria = 'Komiksy'",after:'The chain sold 405 comics in 10 shops: 40.5 items per shop on average.'},
+{k:'lesson',h:'A filter after grouping: HAVING',
+ p:`<p><code>WHERE</code> filters rows <b>before</b> grouping. When we want to choose <b>groups</b>, for example only the categories with an average price above 50 zł, we use <code>HAVING</code>. It goes right after <code>GROUP BY</code>.</p>`,
+ q:'SELECT kategoria, AVG(cena) AS srednia_cena\nFROM produkty\nGROUP BY kategoria\nHAVING AVG(cena) > 50',
+ a:`<p>Only two of the four categories are left.</p>`},
+{k:'task',t:'Which shops sold more comics than the national average from the previous exercise? Show id_sklepu and the number of comics sold.',hint:"Comics by shop: WHERE p.kategoria = 'Komiksy', GROUP BY s.id_sklepu. Then HAVING SUM(s.ilosc) > 40.5.",sol:"SELECT s.id_sklepu, SUM(s.ilosc) AS komiksy\nFROM sprzedaz AS s\n"+JOIN_SP+"\nWHERE p.kategoria = 'Komiksy'\nGROUP BY s.id_sklepu\nHAVING SUM(s.ilosc) > 40.5"},
+{k:'task',lvl:'Extra',t:'Which 3 months brought the highest revenue? Show the month number, its name and the revenue.',hint:'Join sprzedaz with produkty (price) and kalendarz (month). Group by c.miesiac, c.nazwa_miesiaca, sort by revenue descending and take LIMIT 3.',sol:'SELECT c.miesiac, c.nazwa_miesiaca, ROUND(SUM(s.ilosc * p.cena), 2) AS przychod\nFROM sprzedaz AS s\n'+JOIN_SP+'\nJOIN kalendarz AS c ON s.data_sprzedazy = c.data_dnia\nGROUP BY c.miesiac, c.nazwa_miesiaca\nORDER BY przychod DESC\nLIMIT 3',ordered:true},
+];
+const QUICK={
+'Everything from one table: SELECT * FROM':[{q:'Which product has the id P05?',a:'Komiks o smokach, tom 1'},{q:'How much does the fountain pen (Pióro wieczne) cost, in zł?',a:79}],
+'Only some columns':[{q:'Change the example so that it shows the columns id_sklepu and miasto from the table sklepy. In which city is shop S04?',a:'Gdańsk'}],
+'Only some rows: WHERE':[{q:'How much does one comic cost, in zł?',a:34.9},{q:'How many products cost less than 30 zł?',a:3}],
+'Show only the products in the category “Gry planszowe” (board games).':[{q:'How much does the most expensive board game cost, in zł?',a:129}],
+'Sorting and the first rows: ORDER BY and LIMIT':[{q:'Which product is the cheapest? Type its name as it appears in the table.',a:['Zeszyt A5','A5 notebook']},{q:'In which city did the chain open its newest shop?',a:'Białystok'}],
+'Counting and adding up: COUNT and SUM':[{q:'How many rows does the table kalendarz have?',a:365},{q:'How many items of all products did the chain sell in 2025?',a:2584}],
+'Grouping: GROUP BY':[{q:'How many products are there in the category “Papiernicze” (stationery)?',a:3},{q:'What is the average price of a board game? Round to two decimal places.',a:95.67}],
+'Joining tables: JOIN':[{q:'Which product was bought in transaction T00001? Type its name as it appears in the table.',a:['Atlas ptaków Polski','Atlas of Polish birds']}],
+'Several tables at once':[{q:'In which quarter were the most comics sold? Type the number of the quarter.',a:4}],
+'A filter after grouping: HAVING':[{q:'Which category has the highest average price?',a:['Gry planszowe','board games','board game']}],
+};
+const ALLQ={};
+const plain=v=>String(v).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/ł/g,'l').replace(/[^a-z0-9]/g,'');
+function quickOk(inp,ans){
+  if(Array.isArray(ans)) return ans.some(a=>quickOk(inp,a));
+  if(typeof ans==='number'){let t=String(inp).replace(/[^0-9,.\-]/g,'');t=/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(t)?t.replace(/,/g,''):t.replace(',','.');const x=parseFloat(t);return !isNaN(x)&&Math.abs(x-ans)<0.006}
+  return plain(inp)===plain(ans);
+}
+function quickHtml(key,id){
+  const list=QUICK[key];if(!list)return '';
+  return `<div class="quick"><p class="tag">${list.length>1?'Quick questions':'Quick question'}</p>`+list.map((x,j)=>{const qid=id+'_'+j;ALLQ[qid]=x;
+    return `<div class="qq"><label for="qi_${qid}">${esc(x.q)}</label><div class="qrow"><input id="qi_${qid}" type="text" autocomplete="off" placeholder="Your answer"><button class="btn sec" data-a="quiz" data-i="${qid}">Check</button></div><p class="msg" id="qm_${qid}" role="status"></p><details><summary>Show the answer</summary><p>${esc((a=>typeof a==='number'?fmt(a):a)(Array.isArray(x.a)?x.a[0]:x.a))}</p></details></div>`}).join('')+`</div>`;
+}
+const K_FIX="JOIN (SELECT DISTINCT id_sklepu, id_woj FROM sklepy) AS k ON s.id_sklepu = k.id_sklepu";
+const ANALIZA=[
+{k:'task',h:'Revenue from each transaction',
+ p:`<p>The revenue from one transaction is <b>quantity × price</b>. The quantity is in the table <code>sprzedaz</code>, and the price in the table <code>produkty</code>, so we need to join them. We can calculate inside <code>SELECT</code>: <code>s.ilosc * p.cena AS przychod</code>.</p>`,
+ t:'Show id_transakcji, ilosc, the price and the revenue for the first 5 transactions.',
+ hint:'Join sprzedaz with produkty on id_produktu. LIMIT 5 at the end.',
+ sol:'SELECT s.id_transakcji, s.ilosc, p.cena, s.ilosc * p.cena AS przychod\nFROM sprzedaz AS s\n'+JOIN_SP+'\nLIMIT 5',ordered:true},
+{k:'task',h:'Revenue of the whole chain',
+ p:`<p>Before we split the revenue by region, let us calculate it for the whole chain. This will be our <b>control number</b>: the regions together must add up to exactly the same amount.</p>`,
+ t:'Calculate the total revenue of the chain in 2025.',
+ hint:'Take the query from step 1, remove LIMIT, and keep only SUM(s.ilosc * p.cena) in SELECT.',
+ sol:'SELECT ROUND(SUM(s.ilosc * p.cena), 2) AS przychod\nFROM sprzedaz AS s\n'+JOIN_SP,
+ after:'The revenue of the chain is 145,143.70 zł. Write this number down.'},
+{k:'task',h:'Revenue by region',
+ p:`<p>A sale knows only its shop (<code>id_sklepu</code>). The region of the shop is in the table <code>sklepy</code> (<code>id_woj</code>). So we attach a third table and group by region.</p>`,
+ t:'Show id_woj and the revenue for each region, highest revenue first.',
+ hint:'Add JOIN sklepy AS k ON s.id_sklepu = k.id_sklepu to the query from step 2. Add k.id_woj to SELECT, and GROUP BY k.id_woj and ORDER BY przychod DESC at the end.',
+ sol:'SELECT k.id_woj, ROUND(SUM(s.ilosc * p.cena), 2) AS przychod\nFROM sprzedaz AS s\n'+JOIN_SP+'\nJOIN sklepy AS k ON s.id_sklepu = k.id_sklepu\nGROUP BY k.id_woj\nORDER BY przychod DESC',ordered:true,
+ after:'Region 24 (Śląskie) comes first with 29,928.20 zł. It looks like the leader. But is it?'},
+{k:'task',h:'Check: does everything add up?',
+ p:`<p>Let us check whether the revenue of all regions together gives the control number from step 2 (145,143.70 zł).</p>`,
+ t:'Calculate the total revenue from the query that joins sprzedaz, produkty and sklepy (without grouping).',
+ hint:'Take the query from step 3 and remove k.id_woj from SELECT, as well as GROUP BY and ORDER BY.',
+ sol:'SELECT ROUND(SUM(s.ilosc * p.cena), 2) AS przychod\nFROM sprzedaz AS s\n'+JOIN_SP+'\nJOIN sklepy AS k ON s.id_sklepu = k.id_sklepu',
+ after:'The result is 160,107.80 zł: 14,964.10 zł too much. After joining the table sklepy, some sales were counted twice. Something is wrong with the table sklepy.'},
+{k:'task',h:'Looking for the cause',
+ p:`<p>The key in the table we attach must be <b>unique</b>: one shop, one row. If a shop is listed twice, each of its sales finds two shops and is counted twice.</p>`,
+ t:'Find the shops that appear in the table sklepy more than once.',
+ hint:'GROUP BY id_sklepu, COUNT(*) and HAVING COUNT(*) > 1.',
+ sol:'SELECT id_sklepu, COUNT(*) AS ile\nFROM sklepy\nGROUP BY id_sklepu\nHAVING COUNT(*) > 1',
+ after:'Shop S07 is listed twice: once as Katowice, once as Gliwice. Both rows have the same region (24). Check it: SELECT * FROM sklepy WHERE id_sklepu = \'S07\'.'},
+{k:'task',h:'Fixing the join',
+ p:`<p>We do not change the data in the database. Instead of the whole shops table, we join a small table built in brackets: <code>(SELECT DISTINCT id_sklepu, id_woj FROM sklepy)</code>. <code>DISTINCT</code> keeps each shop–region pair only once. Both S07 rows have region 24, so one row is left.</p>`,
+ t:'Calculate the revenue by region again (as in step 3), but with the fixed join.',
+ hint:'In the query from step 3, replace “JOIN sklepy AS k” with “JOIN (SELECT DISTINCT id_sklepu, id_woj FROM sklepy) AS k”. Everything else stays the same.',
+ sol:'SELECT k.id_woj, ROUND(SUM(s.ilosc * p.cena), 2) AS przychod\nFROM sprzedaz AS s\n'+JOIN_SP+'\n'+K_FIX+'\nGROUP BY k.id_woj\nORDER BY przychod DESC',ordered:true,
+ after:'Now Śląskie has 14,964.10 zł, and Mazowieckie comes first (18,598.10 zł). If you like, check the total as in step 4: it is exactly 145,143.70 zł.'},
+{k:'task',h:'Adding region names and population',
+ p:`<p>Region codes are hard to read, and we need the population to calculate per inhabitant. Both are in the table <code>wojewodztwa</code>. We join it to the shops on <code>id_woj</code>.</p><p>The grouping rule: every column in <code>SELECT</code> that is not inside <code>SUM</code> must also be in <code>GROUP BY</code>.</p>`,
+ t:'Show the region name, ludnosc_2024 and the revenue.',
+ hint:'Add JOIN wojewodztwa AS w ON k.id_woj = w.id_woj to the query from step 6. In SELECT and GROUP BY, replace k.id_woj with w.nazwa, w.ludnosc_2024.',
+ sol:'SELECT w.nazwa, w.ludnosc_2024, ROUND(SUM(s.ilosc * p.cena), 2) AS przychod\nFROM sprzedaz AS s\n'+JOIN_SP+'\n'+K_FIX+'\nJOIN wojewodztwa AS w ON k.id_woj = w.id_woj\nGROUP BY w.nazwa, w.ludnosc_2024'},
+{k:'task',h:'Revenue per 1,000 inhabitants',
+ p:`<p>The last step is a division: <b>revenue ÷ population × 1000</b>. In SQL: <code>SUM(s.ilosc * p.cena) / w.ludnosc_2024 * 1000</code>. Round the result to 2 decimal places and sort from the highest.</p>`,
+ t:'Show the region name and the revenue per 1,000 inhabitants, highest first.',
+ hint:'The query from step 7. Keep w.nazwa and ROUND(SUM(s.ilosc * p.cena) / w.ludnosc_2024 * 1000, 2) AS na_1000 in SELECT. GROUP BY stays the same, ORDER BY na_1000 DESC at the end.',
+ sol:'SELECT w.nazwa, ROUND(SUM(s.ilosc * p.cena) / w.ludnosc_2024 * 1000, 2) AS na_1000\nFROM sprzedaz AS s\n'+JOIN_SP+'\n'+K_FIX+'\nJOIN wojewodztwa AS w ON k.id_woj = w.id_woj\nGROUP BY w.nazwa, w.ludnosc_2024\nORDER BY na_1000 DESC',ordered:true},
+{k:'text',h:'Conclusions',
+ p:`<p>Answer these questions for yourself before you open the answers.</p>
+<ol><li>Which region has the highest revenue, and which has the highest revenue per 1,000 inhabitants?</li>
+<li>Why does Mazowieckie drop to the bottom of the list?</li>
+<li>What would have happened if we had skipped the check in step 4?</li></ol>
+<details><summary>Show the answers</summary>
+<ol><li>Mazowieckie has the highest revenue (18,598.10 zł), and Podlaskie has the highest revenue per 1,000 inhabitants (8.14 zł), even though its revenue is the lowest of all regions.</li>
+<li>The chain has one shop in each region. In Mazowieckie that one shop serves almost 5.5 million people, so it makes only 3.39 zł per 1,000 inhabitants. “Who sells the most” and “who sells the most per person” are two different questions.</li>
+<li>Śląskie would have come first with doubled revenue (29,928.20 zł instead of 14,964.10 zł). One duplicated row would have changed the answer for the management.</li></ol>
+</details>`},
+];
+
+let done=new Set();
+try{done=new Set(JSON.parse(localStorage.getItem('sqlDoneEN')||'[]'))}catch(e){}
+
+function exec(q){
+  q=q.trim().replace(/;+\s*$/,'');
+  if(!/^\s*select\b/i.test(q)) throw new Error('In these exercises we only run SELECT queries.');
+  return alasql(q);
+}
+function table(rows){
+  if(!rows||!rows.length) return '<p style="padding:10px">No rows.</p>';
+  const cols=Object.keys(rows[0]);
+  return `<table><thead><tr>${cols.map(c=>`<th${typeof rows[0][c]==='number'?' class="num"':''}>${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows.slice(0,500).map(r=>`<tr>${cols.map(c=>{const v=r[c];return `<td${typeof v==='number'?' class="num"':''}>${esc(fmt(v))}</td>`}).join('')}</tr>`).join('')}</tbody></table>`;
+}
+const norm=(rows,ordered)=>{const a=rows.map(r=>JSON.stringify(Object.values(r).map(v=>typeof v==='number'?Math.round(v*100)/100:v)));return ordered?a:a.sort()};
+
+function renderCards(list,prefix,host,stepWord){
+  let L=0,T=0;
+  $(host).innerHTML=list.map((x,i)=>{
+    const id=prefix+i; x.id=id;
+    if(x.k==='text') return `<section class="panel card"><h2>${esc(x.h)}</h2>${x.p}</section>`;
+    if(x.k==='lesson'){L++;return `<section class="panel card lesson"><h2><span class="lnum">${L}</span>${esc(x.h)}</h2>${x.p}
+<textarea id="q_${id}" spellcheck="false" rows="${x.q.split('\n').length+1}" aria-label="Example query">${esc(x.q)}</textarea>
+<div class="bar"><button class="btn" data-a="run" data-i="${id}">Run the example</button><button class="btn sec" data-a="reset" data-i="${id}">Restore the example</button></div>
+<p class="msg" id="m_${id}" role="status"></p><div class="scroll" id="o_${id}" hidden></div><p class="meta" id="c_${id}"></p>${x.a}${quickHtml(x.h,id)}</section>`}
+    T++;
+    const head=stepWord==='Krok'?`<p class="tag">Step ${T}</p><h2>${esc(x.h)}<span class="done" id="d_${id}">${done.has(id)?'✓ done':''}</span></h2>${x.p}<p><b>Task:</b> ${esc(x.t)}</p>`
+      :`<p class="tag">${x.lvl?esc(x.lvl)+' · ':''}Exercise ${T}</p><h2>${esc(x.t)}<span class="done" id="d_${id}">${done.has(id)?'✓ done':''}</span></h2>`;
+    return `<section class="panel card ex">${head}
+<textarea id="q_${id}" spellcheck="false" rows="4" placeholder="Type your query here" aria-label="Your query"></textarea>
+<div class="bar"><button class="btn" data-a="run" data-i="${id}">Run</button><button class="btn sec" data-a="check" data-i="${id}">Check</button><button class="btn sec" data-a="clear" data-i="${id}">Clear</button></div>
+<p class="msg" id="m_${id}" role="status"></p><div class="scroll" id="o_${id}" hidden></div><p class="meta" id="c_${id}"></p>
+<details><summary>Hint</summary><p>${esc(x.hint)}</p></details>
+<details><summary>Show the solution</summary><pre>${esc(x.sol)}</pre>${x.after?`<p>${esc(x.after)}</p>`:''}</details>${quickHtml(x.t,id)}</section>`;
+  }).join('');
+}
+const ALL={};
+renderCards(KURS,'k','kursCards','Ćwiczenie');
+renderCards(ANALIZA,'a','analizaCards','Krok');
+for(const x of [...KURS,...ANALIZA]) ALL[x.id]=x;
+
+function show(id,fn){
+  const m=$('m_'+id),o=$('o_'+id),c=$('c_'+id);
+  try{const r=exec($('q_'+id).value);m.className='msg';m.textContent='';o.hidden=false;o.innerHTML=table(r);c.textContent=`Rows: ${r.length}`+(r.length>500?' (500 shown)':'');return r}
+  catch(e){o.hidden=true;c.textContent='';m.className='msg err';m.textContent='Error: '+e.message;return null}
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button[data-a]');if(!b)return;
+  const id=b.dataset.i,x=ALL[id],a=b.dataset.a;
+  if(a==='quiz'){const q=ALLQ[id],v=$('qi_'+id).value,m=$('qm_'+id);
+    if(!v.trim()){m.className='msg err';m.textContent='Type an answer.';return}
+    if(quickOk(v,q.a)){m.className='msg ok';m.textContent='Correct!'}else{m.className='msg err';m.textContent='Not yet. Run the query and look at the result.'}return}
+  if(a==='run'){show(id);return}
+  if(a==='reset'||a==='clear'){$('q_'+id).value=a==='reset'?x.q:'';$('o_'+id).hidden=true;$('m_'+id).textContent='';$('c_'+id).textContent='';$('q_'+id).focus();return}
+  if(a==='check'){
+    const r=show(id);if(!r)return;
+    const exp=exec(x.sol),A=norm(r,x.ordered),B=norm(exp,x.ordered);
+    const m=$('m_'+id);
+    if(A.length===B.length&&A.every((v,i)=>v===B[i])){done.add(id);try{localStorage.setItem('sqlDoneEN',JSON.stringify([...done]))}catch(err){}
+      m.className='msg ok';m.textContent='Correct! Your result matches the expected one.';$('d_'+id).textContent='✓ done'}
+    else{m.className='msg err';m.textContent=`Not yet. Expected rows: ${B.length}, yours: ${A.length}.`+(A.length===B.length?' Check the columns, the values or the order.':'')}
+  }
+});
+document.addEventListener('keydown',e=>{const t=e.target;if(t.id&&t.id.startsWith('qi_')&&e.key==='Enter'){e.preventDefault();document.querySelector(`button[data-a=quiz][data-i="${t.id.slice(3)}"]`).click();return}if(t.tagName==='TEXTAREA'&&t.id.startsWith('q_')&&(e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();show(t.id.slice(2))}});
+
+function view(){const h=location.hash, v=(h==='#analiza'||h==='#zadania')?'analiza':h==='#kurs'?'kurs':h==='#wiecej'?'wiecej':'intro';
+  for(const id of ['intro','kurs','analiza','wiecej']) $(id).hidden=id!==v;
+  document.querySelectorAll('.tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
+  window.scrollTo(0,0)}
+window.addEventListener('hashchange',view);view();
+
+function load(D){
+  const types={wojewodztwa:'id_woj STRING, nazwa STRING, ludnosc_2024 INT',sklepy:'id_sklepu STRING, miasto STRING, id_woj STRING, data_otwarcia STRING, powierzchnia_m2 INT',produkty:'id_produktu STRING, nazwa STRING, kategoria STRING, cena NUMBER',kalendarz:'data_dnia STRING, rok INT, miesiac INT, nazwa_miesiaca STRING, kwartal INT, dzien_tygodnia STRING',sprzedaz:'id_transakcji STRING, data_sprzedazy STRING, id_sklepu STRING, id_produktu STRING, ilosc INT'};
+  for(const t in types){alasql(`CREATE TABLE ${t} (${types[t]})`);const {cols,rows}=D[t];alasql.tables[t].data=rows.map(r=>Object.fromEntries(cols.map((c,i)=>[c,r[i]])))}
+  const PK={wojewodztwa:'id_woj',sklepy:'id_sklepu',produkty:'id_produktu',kalendarz:'data_dnia',sprzedaz:'id_transakcji'};
+  const mini=['sprzedaz','produkty','kalendarz','sklepy','wojewodztwa'].map(t=>{const {cols,rows}=D[t];
+    return `<div class="mini"><h3>${esc(t)} <span>(${rows.length} rows)</span></h3><div class="scroll"><table><thead><tr>${cols.map(c=>`<th${c===PK[t]?' class="pk"':''}>${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows.slice(0,3).map(r=>`<tr>${r.map(v=>`<td${typeof v==='number'?' class="num"':''}>${esc(fmt(v))}</td>`).join('')}</tr>`).join('')}<tr class="more"><td colspan="${cols.length}">… and ${rows.length-3} more rows</td></tr></tbody></table></div></div>`}).join('');
+  $('introTables').innerHTML=mini; 
+}
+fetch('data.json').then(r=>r.json()).then(load).catch(e=>{$('introTables').innerHTML='<p class="msg err">Could not load the data. Refresh the page.</p>'});
+}
+</script>
+</body>
+</html>
