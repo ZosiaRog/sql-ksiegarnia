@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SQL w przeglądarce</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: spokojna pracownia, zeszyt ćwiczeń z SQL dla początkujących
+   IDEA: karta z zadaniami obok tablicy z wynikami, jak ćwiczenia przy biurku
+   PICTURE: edytor zapytania i tabela wyniku, duże, na górze
+   COLOUR and TYPE: jasne tło #F6F3EE, granat #1F2A44, akcent ceglasty #B4441F; DM Sans + JetBrains Mono
+   LAYOUT: lewa kolumna zadania, prawa edytor i wynik; na telefonie jedno pod drugim */
+:root{color-scheme:light dark;--bg:light-dark(#F6F3EE,#161c2b);--card:light-dark(#FBFAF7,#1f2738);--ink:light-dark(#1F2A44,#E9E6DF);--soft:light-dark(#4A5568,#B9BFCC);--line:light-dark(#D8D1C5,#33405a);--acc:light-dark(#B4441F,#F2A385);--ok:light-dark(#2F6B3A,#8ED39A)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'DM Sans',Arial,sans-serif;overflow-x:clip}
+header{padding:28px max(5vw,16px) 8px}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.1;margin:0 0 6px}
+.sub{color:var(--soft);margin:0;max-width:70ch}
+main{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:24px;padding:16px max(5vw,16px) 40px;max-width:1400px}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+h2{font-size:20px;margin:0 0 10px}
+.task{border-top:1px solid var(--line);padding:12px 0}
+.task:first-of-type{border-top:0}
+.task button.pick{all:unset;cursor:pointer;display:flex;gap:10px;align-items:baseline;width:100%}
+.task .n{font:600 14px 'JetBrains Mono',monospace;color:var(--acc);min-width:24px}
+.task.active .t{font-weight:700}
+.task .st{margin-left:auto;font-size:14px;color:var(--ok);white-space:nowrap}
+.lvl{font-size:13px;color:var(--soft);margin:14px 0 4px;font-weight:700}
+details{margin:6px 0 0 34px;font-size:14px;color:var(--soft)}
+details code{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--ink);white-space:pre-wrap}
+textarea{width:100%;min-height:150px;font:15px/1.5 'JetBrains Mono',monospace;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;resize:vertical}
+textarea:focus,button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+.btn{font:600 16px 'DM Sans',Arial,sans-serif;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+.btn.sec{background:transparent;color:var(--ink)}
+.msg{min-height:24px;font-weight:500}
+.msg.ok{color:var(--ok)}.msg.err{color:var(--acc)}
+.scroll{overflow-x:auto;max-height:420px;overflow-y:auto;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{position:sticky;top:0;background:var(--card);font-weight:700}
+td.num{text-align:right;font-variant-numeric:tabular-nums}
+.meta{font-size:13px;color:var(--soft);margin-top:6px}
+.tables{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-top:8px}
+.tables div{font-size:13px;border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.tables b{font-family:'JetBrains Mono',monospace;font-size:14px}
+.cols{font-family:'JetBrains Mono',monospace;color:var(--soft)}
+.prompt{font-size:17px;margin:0 0 8px}
+</style>
+</head>
+<body>
+<header>
+<h1>SQL w przeglądarce: sieć księgarń</h1>
+<p class="sub">Wybierz zadanie, napisz zapytanie i kliknij „Uruchom”. „Sprawdź” porówna Twój wynik z oczekiwanym. Dane są wymyślone na potrzeby ćwiczeń, a liczba mieszkańców województw pochodzi z Eurostatu (2024).</p>
+</header>
+<main>
+<section class="panel" aria-label="Zadania">
+<h2>Zadania</h2>
+<div id="tasks"></div>
+</section>
+<section>
+<div class="panel">
+<p class="prompt" id="prompt">Ładowanie bazy…</p>
+<label for="sql" class="meta">Twoje zapytanie</label>
+<textarea id="sql" spellcheck="false">SELECT * FROM produkty;</textarea>
+<div class="bar">
+<button class="btn" id="run">Uruchom</button>
+<button class="btn sec" id="check">Sprawdź</button>
+<button class="btn sec" id="clear">Wyczyść</button>
+</div>
+<p class="msg" id="msg" role="status"></p>
+<div class="scroll" id="out"></div>
+<p class="meta" id="count"></p>
+</div>
+<div class="panel" style="margin-top:16px">
+<h2>Tabele w bazie</h2>
+<div class="tables" id="tables"></div>
+</div>
+</section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/alasql@4.22.1/dist/alasql.min.js"></script>
+<script>
+{
+const TASKS=[
+{lvl:'Podstawy',t:'Wyświetl wszystkie produkty.',hint:'Gwiazdka * oznacza „wszystkie kolumny”.',sol:'SELECT * FROM produkty'},
+{t:'Pokaż tylko produkty z kategorii „Gry planszowe”.',hint:'Warunek w WHERE, tekst w apostrofach: WHERE kategoria = \'Gry planszowe\'',sol:"SELECT * FROM produkty WHERE kategoria = 'Gry planszowe'"},
+{t:'Pokaż nazwę i cenę produktów droższych niż 50 zł, od najdroższego.',hint:'WHERE cena > 50, a na końcu ORDER BY cena DESC.',sol:'SELECT nazwa, cena FROM produkty WHERE cena > 50 ORDER BY cena DESC',ordered:true},
+{t:'Ile było wszystkich transakcji w tabeli sprzedaz?',hint:'COUNT(*) liczy wiersze.',sol:'SELECT COUNT(*) AS liczba FROM sprzedaz'},
+{t:'Pokaż sklepy otwarte od 1 stycznia 2020 roku.',hint:"Daty zapisane są jako tekst RRRR-MM-DD, więc można je porównać: data_otwarcia >= '2020-01-01'.",sol:"SELECT * FROM sklepy WHERE data_otwarcia >= '2020-01-01'"},
+{lvl:'Dla chętnych',t:'Ile sztuk sprzedał każdy sklep? Pokaż id_sklepu i sumę sztuk.',hint:'SUM(ilosc) i GROUP BY id_sklepu.',sol:'SELECT id_sklepu, SUM(ilosc) AS sztuki FROM sprzedaz GROUP BY id_sklepu'},
+{t:'Jaki był przychód w każdej kategorii produktów?',hint:'Połącz sprzedaz z produkty: JOIN produkty p ON s.id_produktu = p.id_produktu. Przychód to SUM(s.ilosc * p.cena).',sol:'SELECT p.kategoria, ROUND(SUM(s.ilosc * p.cena), 2) AS przychod FROM sprzedaz s JOIN produkty p ON s.id_produktu = p.id_produktu GROUP BY p.kategoria'},
+{t:'Czy któryś sklep występuje w tabeli sklepy więcej niż raz?',hint:'GROUP BY id_sklepu, a potem HAVING COUNT(*) > 1.',sol:'SELECT id_sklepu, COUNT(*) AS ile FROM sklepy GROUP BY id_sklepu HAVING COUNT(*) > 1'},
+{t:'Jaki był przychód w każdym województwie? Czy wynik dla śląskiego jest wiarygodny?',hint:'Trzy połączenia: sprzedaz → produkty, sprzedaz → sklepy, sklepy → wojewodztwa. Uwaga: sklep S07 jest w tabeli dwa razy, więc jego sprzedaż liczy się podwójnie. To zapytanie pokazuje skutek tego błędu.',sol:'SELECT w.nazwa, ROUND(SUM(s.ilosc * p.cena), 2) AS przychod FROM sprzedaz s JOIN produkty p ON s.id_produktu = p.id_produktu JOIN sklepy k ON s.id_sklepu = k.id_sklepu JOIN wojewodztwa w ON k.id_woj = w.id_woj GROUP BY w.nazwa'}
+];
+const $=id=>document.getElementById(id);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let cur=0, done=new Set();
+try{done=new Set(JSON.parse(localStorage.getItem('sqlDone')||'[]'))}catch(e){}
+function renderTasks(){
+  $('tasks').innerHTML=TASKS.map((x,i)=>(x.lvl?`<p class="lvl">${esc(x.lvl)}</p>`:'')+`<div class="task${i===cur?' active':''}"><button class="pick" data-i="${i}"><span class="n">${i+1}</span><span class="t">${esc(x.t)}</span><span class="st">${done.has(i)?'✓ zrobione':''}</span></button><details><summary>Podpowiedź</summary><code>${esc(x.hint)}</code></details></div>`).join('');
+  $('prompt').textContent=`Zadanie ${cur+1}. ${TASKS[cur].t}`;
+}
+function table(rows){
+  if(!rows||!rows.length) return '<p style="padding:10px">Brak wierszy.</p>';
+  const cols=Object.keys(rows[0]);
+  return `<table><thead><tr>${cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows.slice(0,500).map(r=>`<tr>${cols.map(c=>{const v=r[c];return `<td${typeof v==='number'?' class="num"':''}>${esc(typeof v==='number'?Math.round(v*100)/100:v??'')}</td>`}).join('')}</tr>`).join('')}</tbody></table>`;
+}
+function exec(q){
+  q=q.trim().replace(/;+\s*$/,'');
+  if(!/^\s*select\b/i.test(q)) throw new Error('W tym ćwiczeniu uruchamiamy tylko zapytania SELECT.');
+  return alasql(q);
+}
+const norm=(rows,ordered)=>{const a=rows.map(r=>JSON.stringify(Object.values(r).map(v=>typeof v==='number'?Math.round(v*100)/100:v)));return ordered?a:a.sort()};
+function run(){
+  $('msg').className='msg';$('msg').textContent='';
+  try{const r=exec($('sql').value);$('out').innerHTML=table(r);$('count').textContent=`Wierszy: ${r.length}`+(r.length>500?' (pokazano 500)':'');return r}
+  catch(e){$('out').innerHTML='';$('count').textContent='';$('msg').className='msg err';$('msg').textContent='Błąd: '+e.message;return null}
+}
+function check(){
+  const r=run(); if(!r) return;
+  const t=TASKS[cur], exp=exec(t.sol);
+  const a=norm(r,t.ordered), b=norm(exp,t.ordered);
+  const same=a.length===b.length&&a.every((x,i)=>x===b[i]);
+  if(same){done.add(cur);try{localStorage.setItem('sqlDone',JSON.stringify([...done]))}catch(e){};$('msg').className='msg ok';$('msg').textContent='Dobrze! Wynik zgadza się z oczekiwanym.';renderTasks()}
+  else{$('msg').className='msg err';$('msg').textContent=`Jeszcze nie. Oczekiwanych wierszy: ${b.length}, Twoich: ${a.length}.`+(a.length===b.length?' Sprawdź kolumny, wartości albo kolejność.':'')}
+}
+function load(D){
+  const types={wojewodztwa:'id_woj STRING, nazwa STRING, ludnosc_2024 INT',sklepy:'id_sklepu STRING, miasto STRING, id_woj STRING, data_otwarcia STRING, powierzchnia_m2 INT',produkty:'id_produktu STRING, nazwa STRING, kategoria STRING, cena NUMBER',kalendarz:'data_dnia STRING, rok INT, miesiac INT, nazwa_miesiaca STRING, kwartal INT, dzien_tygodnia STRING',sprzedaz:'id_transakcji STRING, data_sprzedazy STRING, id_sklepu STRING, id_produktu STRING, ilosc INT'};
+  for(const t in types){alasql(`CREATE TABLE ${t} (${types[t]})`);const {cols,rows}=D[t];alasql.tables[t].data=rows.map(r=>Object.fromEntries(cols.map((c,i)=>[c,r[i]])))}
+  $('tables').innerHTML=Object.keys(types).map(t=>`<div><b>${esc(t)}</b> <span class="meta">(${D[t].rows.length} wierszy)</span><br><span class="cols">${esc(D[t].cols.join(', '))}</span></div>`).join('');
+  renderTasks(); run();
+}
+$('tasks').addEventListener('click',e=>{const b=e.target.closest('button.pick');if(!b)return;cur=+b.dataset.i;renderTasks();$('sql').focus()});
+$('run').addEventListener('click',run);
+$('check').addEventListener('click',check);
+$('clear').addEventListener('click',()=>{$('sql').value='';$('out').innerHTML='';$('msg').textContent='';$('count').textContent='';$('sql').focus()});
+$('sql').addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();run()}});
+fetch('data.json').then(r=>r.json()).then(load).catch(e=>{$('prompt').textContent='Nie udało się wczytać danych. Odśwież stronę.'});
+}
+</script>
+</body>
+</html>
