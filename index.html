@@ -120,6 +120,7 @@ details.remind summary{cursor:pointer;font-weight:600;color:var(--acc)}
 .qrow input{flex:1 1 220px;max-width:360px;font:16px 'DM Sans',Arial,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:0 12px;min-height:44px}
 .qrow input:focus{outline:3px solid var(--acc);outline-offset:2px}
 .qq .msg{margin:6px 0 0;min-height:0}
+.lang{margin:0 0 6px;font-size:14px}.lang a{color:var(--acc);font-weight:600}
 .links{list-style:none;padding:0;margin:10px 0 0}
 .links li{border-top:1px solid var(--line);padding:12px 0;max-width:none}
 .links li:first-child{border-top:0}
@@ -128,6 +129,7 @@ details.remind summary{cursor:pointer;font-weight:600;color:var(--acc)}
 </head>
 <body>
 <header>
+<p class="lang"><a href="en.html">English version</a></p>
 <h1>Intro to SQL: Księgarnie pani Zosi</h1>
 <nav class="tabs" aria-label="Części strony">
 <a href="#" data-v="intro">1. O bazie</a>
@@ -344,13 +346,14 @@ const QUICK={
 const ALLQ={};
 const plain=v=>String(v).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/ł/g,'l').replace(/[^a-z0-9]/g,'');
 function quickOk(inp,ans){
-  if(typeof ans==='number'){const x=parseFloat(String(inp).replace(/\s/g,'').replace(',','.').replace(/[^0-9.\-]/g,''));return !isNaN(x)&&Math.abs(x-ans)<0.006}
+  if(Array.isArray(ans)) return ans.some(a=>quickOk(inp,a));
+  if(typeof ans==='number'){let t=String(inp).replace(/[^0-9,.\-]/g,'');t=/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(t)?t.replace(/,/g,''):t.replace(',','.');const x=parseFloat(t);return !isNaN(x)&&Math.abs(x-ans)<0.006}
   return plain(inp)===plain(ans);
 }
 function quickHtml(key,id){
   const list=QUICK[key];if(!list)return '';
   return `<div class="quick"><p class="tag">${list.length>1?'Szybkie pytania':'Szybkie pytanie'}</p>`+list.map((x,j)=>{const qid=id+'_'+j;ALLQ[qid]=x;
-    return `<div class="qq"><label for="qi_${qid}">${esc(x.q)}</label><div class="qrow"><input id="qi_${qid}" type="text" autocomplete="off" placeholder="Twoja odpowiedź"><button class="btn sec" data-a="quiz" data-i="${qid}">Sprawdź</button></div><p class="msg" id="qm_${qid}" role="status"></p><details><summary>Pokaż odpowiedź</summary><p>${esc(typeof x.a==='number'?fmt(x.a):x.a)}</p></details></div>`}).join('')+`</div>`;
+    return `<div class="qq"><label for="qi_${qid}">${esc(x.q)}</label><div class="qrow"><input id="qi_${qid}" type="text" autocomplete="off" placeholder="Twoja odpowiedź"><button class="btn sec" data-a="quiz" data-i="${qid}">Sprawdź</button></div><p class="msg" id="qm_${qid}" role="status"></p><details><summary>Pokaż odpowiedź</summary><p>${esc((a=>typeof a==='number'?fmt(a):a)(Array.isArray(x.a)?x.a[0]:x.a))}</p></details></div>`}).join('')+`</div>`;
 }
 const K_FIX="JOIN (SELECT DISTINCT id_sklepu, id_woj FROM sklepy) AS k ON s.id_sklepu = k.id_sklepu";
 const ANALIZA=[
