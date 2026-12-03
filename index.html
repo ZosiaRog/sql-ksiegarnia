@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SQL w przeglądarce</title>
+<title>Intro to SQL: Księgarnie pani Zosi</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -41,9 +41,9 @@ textarea:focus,button:focus-visible{outline:3px solid var(--acc);outline-offset:
 .msg.ok{color:var(--ok)}.msg.err{color:var(--acc)}
 .scroll{overflow-x:auto;max-height:420px;overflow-y:auto;border:1px solid var(--line);border-radius:10px}
 table{border-collapse:collapse;width:100%;font-size:14px}
-th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
 th{position:sticky;top:0;background:var(--card);font-weight:700}
-td.num{text-align:right;font-variant-numeric:tabular-nums}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 .meta{font-size:13px;color:var(--soft);margin-top:6px}
 .tables{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-top:8px}
 .mini h3{font:600 15px 'JetBrains Mono',monospace;margin:0 0 4px}
@@ -53,7 +53,7 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
 .mini th{font-family:'JetBrains Mono',monospace;font-weight:600}
 .mini td{font-family:'JetBrains Mono',monospace;color:var(--soft)}
 .mini th.pk{color:var(--acc)}
-.mini tr.more td{font-family:'DM Sans',Arial,sans-serif;font-style:italic;text-align:left}
+.mini tr.more td{font-family:'DM Sans',Arial,sans-serif;font-style:italic;text-align:right}
 #intro{padding:8px max(5vw,16px) 48px;max-width:1100px}
 #intro .panel{margin-top:18px}
 #intro p,#intro li{max-width:72ch}
@@ -96,22 +96,42 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 .cheat{font:14px/1.6 'JetBrains Mono',monospace;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px;overflow-x:auto;margin:6px 0}
 code{font-family:'JetBrains Mono',monospace;font-size:.92em}
 .prompt{font-size:17px;margin:0 0 8px}
+.lesson .lnum{font:600 14px 'JetBrains Mono',monospace;color:var(--acc);margin-right:8px}
+.card textarea{min-height:0}
+.card .scroll{max-height:320px}
+.card.ex{border-left:4px solid var(--acc)}
+.page details{margin-left:0}
+.card .tag{font:700 12px 'DM Sans',Arial,sans-serif;letter-spacing:.06em;color:var(--acc);text-transform:uppercase;margin:0 0 4px}
+.card .done{color:var(--ok);font-size:15px;font-weight:600;margin-left:8px}
+.card details{margin:8px 0 0;font-size:15px;color:var(--ink)}
+.card details summary{cursor:pointer;color:var(--soft);font-weight:600}
+.card details pre{font:14px/1.5 'JetBrains Mono',monospace;white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:6px 0 0}
+.page{padding:8px max(5vw,16px) 48px;max-width:1100px}
+.page .panel{margin-top:18px}
+.page p,.page li{max-width:72ch}
+.cheat{font:14px/1.6 'JetBrains Mono',monospace;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px;overflow-x:auto;margin:6px 0}
+code{font-family:'JetBrains Mono',monospace;font-size:.92em}
+details.remind{margin-top:10px}
+details.remind summary{cursor:pointer;font-weight:600;color:var(--acc)}
+.links{list-style:none;padding:0;margin:10px 0 0}
+.links li{border-top:1px solid var(--line);padding:12px 0;max-width:none}
+.links li:first-child{border-top:0}
+.links a{color:var(--acc);font-weight:700;font-size:17px}
 </style>
 </head>
 <body>
 <header>
-<h1>SQL w przeglądarce: sieć księgarń</h1>
-<p class="sub">Ćwiczenia z SQL na bazie danych sieci księgarń. Nic nie trzeba instalować: wszystko działa w przeglądarce.</p>
+<h1>Intro to SQL: Księgarnie pani Zosi</h1>
 <nav class="tabs" aria-label="Części strony">
 <a href="#" data-v="intro">1. O bazie</a>
-<a href="#kurs" data-v="kurs">2. Krótki kurs SQL</a>
-<a href="#zadania" data-v="work">3. Zadania</a>
+<a href="#kurs" data-v="kurs">2. Kurs SQL i ćwiczenia</a>
+<a href="#analiza" data-v="analiza">3. Analiza krok po kroku</a>
 </nav>
 </header>
 <div id="intro">
 <section class="panel">
-<h2>Co to za sklep?</h2>
-<p>To wymyślona sieć księgarń. Ma 10 sklepów w 10 dużych miastach Polski. Pierwszy otworzyła w Warszawie w 2015 roku, najnowszy w Białymstoku pod koniec 2024 roku.</p>
+<h2>Co jest w bazie danych?</h2>
+<p><i>Księgarnia pani Zosi</i> to (niestety) wymyślona sieć księgarń. Ma 10 sklepów w 10 dużych miastach Polski. Pierwszy otworzył się w Warszawie w 2015 roku, najnowszy w Białymstoku pod koniec 2024 roku.</p>
 <p>Sklepy sprzedają 12 produktów w czterech kategoriach: książki, komiksy, gry planszowe i artykuły papiernicze. Najtańszy jest zeszyt za 6,50 zł, najdroższa gra planszowa za 129 zł.</p>
 <p>Każda sprzedaż z 2025 roku trafia do bazy: którego dnia, w którym sklepie, jaki produkt i ile sztuk. W bazie jest też liczba mieszkańców każdego województwa, żeby można było porównać sprzedaż z wielkością regionu.</p>
 <div class="facts">
@@ -128,14 +148,14 @@ code{font-family:'JetBrains Mono',monospace;font-size:.92em}
 <div class="schema">
 <svg viewBox="0 0 900 540" role="img" aria-label="Schemat gwiazdy: tabela sprzedaz w środku, połączona z tabelami produkty, kalendarz i sklepy; tabela sklepy połączona z tabelą wojewodztwa">
 <!-- linie relacji -->
-<path class="rel" d="M340 315 C300 315 300 427 260 427"/>
-<path class="rel" d="M340 263 C300 263 300 87 260 87"/>
-<path class="rel" d="M560 289 C600 289 600 197 640 197"/>
-<path class="rel" d="M860 249 C895 249 895 457 860 457"/>
-<text class="card" x="268" y="421">1</text><text class="card" x="324" y="333">∗</text>
-<text class="card" x="268" y="81">1</text><text class="card" x="324" y="257">∗</text>
-<text class="card" x="626" y="191">1</text><text class="card" x="566" y="283">∗</text>
-<text class="card" x="868" y="451">1</text><text class="card" x="868" y="243">∗</text>
+<path class="rel" d="M340 315 H300 V427 H260"/>
+<path class="rel" d="M340 263 H300 V87 H260"/>
+<path class="rel" d="M560 289 H600 V197 H640"/>
+<path class="rel" d="M860 249 H885 V457 H860"/>
+<text class="card" x="266" y="419">1</text><text class="card" x="318" y="307">∗</text>
+<text class="card" x="266" y="79">1</text><text class="card" x="318" y="255">∗</text>
+<text class="card" x="626" y="189">1</text><text class="card" x="568" y="281">∗</text>
+<text class="card" x="867" y="449">1</text><text class="card" x="866" y="241">∗</text>
 <g transform="translate(0,340)"><!-- produkty -->
 <text class="cap" x="40" y="32">WYMIAR: CO?</text>
 <rect class="box" x="40" y="40" width="220" height="138" rx="8"/>
@@ -204,165 +224,240 @@ code{font-family:'JetBrains Mono',monospace;font-size:.92em}
 <h2>Tabele w bazie: pierwsze wiersze</h2>
 <div class="tables" id="introTables"><p class="meta">Ładowanie bazy…</p></div>
 </section>
-<a class="btn go" href="#kurs">Dalej: krótki kurs SQL →</a>
+<a class="btn go" href="#kurs">Dalej: kurs SQL i ćwiczenia →</a>
 </div>
-<div id="kurs" hidden>
+
+<div id="kurs" class="page" hidden>
 <section class="panel">
-<h2>Krótki kurs SQL</h2>
-<p>SQL to język, w którym zadajemy pytania bazie danych. Pytanie nazywa się <b>zapytaniem</b>. Każdy przykład poniżej możesz uruchomić, a potem zmienić i uruchomić jeszcze raz. Nic nie zepsujesz: baza się nie zmienia.</p>
+<h2>Kurs SQL i ćwiczenia</h2>
+<p>SQL to język, w którym zadajemy pytania bazie danych. Pytanie nazywa się <b>zapytaniem</b>. Po każdej części kursu jest przykład, który możesz uruchomić, zmienić i uruchomić jeszcze raz. Potem przychodzą ćwiczenia: napisz zapytanie sam, a przycisk „Sprawdź” porówna Twój wynik z oczekiwanym.</p>
+<p>Nic nie zepsujesz: baza się nie zmienia.</p>
+<details class="remind"><summary>Przypomnij tabele i kolumny</summary><div class="tables minis"></div></details>
 </section>
-<div id="lessons"></div>
+<div id="kursCards"></div>
 <section class="panel">
 <h2>Ściąga: kolejność części zapytania</h2>
-<pre class="cheat">SELECT   kolumny           -- co pokazać
-FROM     tabela            -- skąd
+<pre class="cheat">SELECT   kolumny            -- co pokazać
+FROM     tabela             -- skąd
 JOIN     druga_tabela ON …  -- z czym połączyć
-WHERE    warunek           -- które wiersze
-GROUP BY kolumna           -- jak pogrupować
-ORDER BY kolumna DESC      -- jak posortować
-LIMIT    10                -- ile wierszy pokazać</pre>
+WHERE    warunek            -- które wiersze
+GROUP BY kolumna            -- jak pogrupować
+HAVING   warunek            -- które grupy
+ORDER BY kolumna DESC       -- jak posortować
+LIMIT    10                 -- ile wierszy pokazać</pre>
 <p class="meta">Części, których nie potrzebujesz, pomijasz. Kolejność musi zostać taka jak w ściądze.</p>
 </section>
-<a class="btn go" href="#zadania">Dalej: zadania →</a>
+<a class="btn go" href="#analiza">Dalej: analiza krok po kroku →</a>
 </div>
-<main id="work" hidden>
-<p class="sub" style="grid-column:1/-1;margin:0">Wybierz zadanie, napisz zapytanie i kliknij „Uruchom”. „Sprawdź” porówna Twój wynik z oczekiwanym.</p>
-<section class="panel" aria-label="Zadania">
-<h2>Zadania</h2>
-<div id="tasks"></div>
+<div id="analiza" class="page" hidden>
+<section class="panel">
+<h2>Analiza krok po kroku: gdzie sieć sprzedaje najwięcej?</h2>
+<p>Zarząd sieci pyta: <b>w którym województwie sprzedajemy najwięcej w przeliczeniu na 1000 mieszkańców?</b> Odpowiemy na to w kilku krokach. Każdy krok to jedno zapytanie. Kolejne zapytanie zwykle rozbudowuje poprzednie, więc warto kopiować swój kod z kroku do kroku.</p>
+<p>Po drodze sprawdzimy, czy liczby się zgadzają. To najważniejszy nawyk w pracy z danymi.</p>
+<details class="remind"><summary>Przypomnij tabele i kolumny</summary><div class="tables minis"></div></details>
 </section>
-<section>
-<div class="panel">
-<p class="prompt" id="prompt">Ładowanie bazy…</p>
-<label for="sql" class="meta">Twoje zapytanie</label>
-<textarea id="sql" spellcheck="false" placeholder="Tu wpisz zapytanie, np. SELECT …"></textarea>
-<div class="bar">
-<button class="btn" id="run">Uruchom</button>
-<button class="btn sec" id="check">Sprawdź</button>
-<button class="btn sec" id="clear">Wyczyść</button>
-</div>
-<p class="msg" id="msg" role="status"></p>
-<div class="scroll" id="out"></div>
-<p class="meta" id="count"></p>
-</div>
-<div class="panel" style="margin-top:16px">
-<h2>Tabele w bazie</h2>
-<p class="meta" style="margin-top:0">Pierwsze 3 wiersze każdej tabeli. Schemat połączeń jest w zakładce <a href="#">O bazie</a>.</p>
-<div class="tables" id="tables"></div>
-</div>
+<div id="analizaCards"></div>
+<section class="panel">
+<h2>Chcesz poćwiczyć więcej?</h2>
+<p>Trzy darmowe wyzwania z SQL w przeglądarce. Są po angielsku, ale zapytania piszesz tak samo jak tutaj.</p>
+<ul class="links">
+<li><a href="https://mystery.knightlab.com/" target="_blank" rel="noopener">SQL Murder Mystery (Knight Lab)</a><br>W mieście SQL City doszło do morderstwa. Przeszukaj bazę policji, przesłuchaj świadków i znajdź sprawcę. Przydadzą się <code>WHERE</code>, <code>JOIN</code> i <code>ORDER BY</code>.</li>
+<li><a href="https://sql-island.informatik.uni-kl.de/" target="_blank" rel="noopener">SQL Island</a><br>Gra przygodowa: po katastrofie samolotu utknąłeś na wyspie i wydostaniesz się z niej tylko za pomocą zapytań SQL. Zaczyna od zera. Język można zmienić w menu (jest angielski, niemiecki, hiszpański i portugalski).</li>
+<li><a href="https://sqlbolt.com/" target="_blank" rel="noopener">SQLBolt</a><br>Krótkie lekcje z ćwiczeniami, od <code>SELECT</code> po łączenie tabel i grupowanie. Dobre do powtórki krok po kroku.</li>
+</ul>
 </section>
-</main>
+</div>
 <script src="https://cdn.jsdelivr.net/npm/alasql@4.22.1/dist/alasql.min.js"></script>
 <script>
 {
-const TASKS=[
-{lvl:'Podstawy',t:'Wyświetl wszystkie produkty.',hint:'Gwiazdka * oznacza „wszystkie kolumny”.',sol:'SELECT * FROM produkty'},
-{t:'Pokaż tylko produkty z kategorii „Gry planszowe”.',hint:'Warunek w WHERE, tekst w apostrofach: WHERE kategoria = \'Gry planszowe\'',sol:"SELECT * FROM produkty WHERE kategoria = 'Gry planszowe'"},
-{t:'Pokaż nazwę i cenę produktów droższych niż 50 zł, od najdroższego.',hint:'WHERE cena > 50, a na końcu ORDER BY cena DESC.',sol:'SELECT nazwa, cena FROM produkty WHERE cena > 50 ORDER BY cena DESC',ordered:true},
-{t:'Ile było wszystkich transakcji w tabeli sprzedaz?',hint:'COUNT(*) liczy wiersze.',sol:'SELECT COUNT(*) AS liczba FROM sprzedaz'},
-{t:'Pokaż sklepy otwarte od 1 stycznia 2020 roku.',hint:"Daty zapisane są jako tekst RRRR-MM-DD, więc można je porównać: data_otwarcia >= '2020-01-01'.",sol:"SELECT * FROM sklepy WHERE data_otwarcia >= '2020-01-01'"},
-{lvl:'Dla chętnych',t:'Ile sztuk sprzedał każdy sklep? Pokaż id_sklepu i sumę sztuk.',hint:'SUM(ilosc) i GROUP BY id_sklepu.',sol:'SELECT id_sklepu, SUM(ilosc) AS sztuki FROM sprzedaz GROUP BY id_sklepu'},
-{t:'Jaki był przychód w każdej kategorii produktów?',hint:'Połącz sprzedaz z produkty: JOIN produkty p ON s.id_produktu = p.id_produktu. Przychód to SUM(s.ilosc * p.cena).',sol:'SELECT p.kategoria, ROUND(SUM(s.ilosc * p.cena), 2) AS przychod FROM sprzedaz s JOIN produkty p ON s.id_produktu = p.id_produktu GROUP BY p.kategoria'},
-{t:'Czy któryś sklep występuje w tabeli sklepy więcej niż raz?',hint:'GROUP BY id_sklepu, a potem HAVING COUNT(*) > 1.',sol:'SELECT id_sklepu, COUNT(*) AS ile FROM sklepy GROUP BY id_sklepu HAVING COUNT(*) > 1'},
-{t:'Jaki był przychód w każdym województwie? Czy wynik dla śląskiego jest wiarygodny?',hint:'Trzy połączenia: sprzedaz → produkty, sprzedaz → sklepy, sklepy → wojewodztwa. Uwaga: sklep S07 jest w tabeli dwa razy, więc jego sprzedaż liczy się podwójnie. To zapytanie pokazuje skutek tego błędu.',sol:'SELECT w.nazwa, ROUND(SUM(s.ilosc * p.cena), 2) AS przychod FROM sprzedaz s JOIN produkty p ON s.id_produktu = p.id_produktu JOIN sklepy k ON s.id_sklepu = k.id_sklepu JOIN wojewodztwa w ON k.id_woj = w.id_woj GROUP BY w.nazwa'}
-];
 const $=id=>document.getElementById(id);
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let cur=0, done=new Set();
-try{done=new Set(JSON.parse(localStorage.getItem('sqlDone')||'[]'))}catch(e){}
-function renderTasks(){
-  $('tasks').innerHTML=TASKS.map((x,i)=>(x.lvl?`<p class="lvl">${esc(x.lvl)}</p>`:'')+`<div class="task${i===cur?' active':''}"><button class="pick" data-i="${i}"><span class="n">${i+1}</span><span class="t">${esc(x.t)}</span><span class="st">${done.has(i)?'✓ zrobione':''}</span></button><details><summary>Podpowiedź</summary><code>${esc(x.hint)}</code></details></div>`).join('');
-  $('prompt').textContent=`Zadanie ${cur+1}. ${TASKS[cur].t}`;
+const fmt=v=>typeof v==='number'?String(Math.round(v*100)/100).replace('.',','):(v??'');
+
+const JOIN_SP="JOIN produkty AS p ON s.id_produktu = p.id_produktu";
+const KURS=[
+{k:'lesson',h:'Wszystko z jednej tabeli: SELECT * FROM',
+ p:`<p>Najprostsze zapytanie ma dwie części. <code>SELECT</code> mówi, <b>co</b> chcemy zobaczyć. <code>FROM</code> mówi, <b>z której tabeli</b>. Gwiazdka <code>*</code> znaczy „wszystkie kolumny”.</p><p>Czytamy to jak zdanie: „wybierz wszystkie kolumny z tabeli produkty”.</p>`,
+ q:'SELECT * FROM produkty',
+ a:`<p>Wynik ma 12 wierszy, czyli wszystkie produkty sieci. Średnik na końcu zapytania jest dozwolony, ale nie jest potrzebny.</p>`},
+{k:'task',t:'Wyświetl wszystkie sklepy.',hint:'Tak samo jak w przykładzie, tylko z innej tabeli: sklepy.',sol:'SELECT * FROM sklepy'},
+{k:'lesson',h:'Tylko wybrane kolumny',
+ p:`<p>Zamiast gwiazdki możemy wypisać nazwy kolumn, które nas interesują, oddzielone przecinkami. Kolumny pojawią się w wyniku w tej kolejności, w jakiej je wpiszemy.</p>`,
+ q:'SELECT nazwa, cena FROM produkty',
+ a:`<p>Spróbuj: zamień kolejność na <code>cena, nazwa</code> albo dopisz <code>kategoria</code>.</p>`},
+{k:'lesson',h:'Tylko niektóre wiersze: WHERE',
+ p:`<p><code>WHERE</code> to filtr. Zostają tylko wiersze, które spełniają warunek. Liczby porównujemy znakami <code>&gt;</code>, <code>&lt;</code>, <code>=</code>, <code>&gt;=</code>, <code>&lt;=</code>.</p>`,
+ q:'SELECT nazwa, cena FROM produkty WHERE cena > 50',
+ a:`<p>Tekst piszemy w apostrofach, dokładnie tak jak w tabeli (wielkie i małe litery mają znaczenie), na przykład <code>WHERE kategoria = 'Komiksy'</code>.</p>`},
+{k:'task',t:'Pokaż tylko produkty z kategorii „Gry planszowe”.',hint:"Warunek w WHERE, tekst w apostrofach: WHERE kategoria = 'Gry planszowe'",sol:"SELECT * FROM produkty WHERE kategoria = 'Gry planszowe'"},
+{k:'task',t:'Pokaż sklepy otwarte od 1 stycznia 2020 roku.',hint:"Daty zapisane są jako tekst RRRR-MM-DD, więc można je porównać: data_otwarcia >= '2020-01-01'.",sol:"SELECT * FROM sklepy WHERE data_otwarcia >= '2020-01-01'"},
+{k:'lesson',h:'Sortowanie: ORDER BY',
+ p:`<p><code>ORDER BY</code> układa wiersze według wybranej kolumny. Domyślnie od najmniejszej wartości do największej. Dopisek <code>DESC</code> odwraca kolejność: od największej.</p>`,
+ q:'SELECT nazwa, cena FROM produkty ORDER BY cena DESC',
+ a:`<p>Na górze jest najdroższy produkt. <code>ORDER BY</code> piszemy po <code>WHERE</code>.</p>`},
+{k:'task',t:'Pokaż nazwę i cenę produktów droższych niż 50 zł, od najdroższego.',hint:'Najpierw WHERE cena > 50, a na końcu ORDER BY cena DESC.',sol:'SELECT nazwa, cena FROM produkty WHERE cena > 50 ORDER BY cena DESC',ordered:true},
+{k:'lesson',h:'Liczenie i sumowanie: COUNT i SUM',
+ p:`<p>Zamiast pokazywać wiersze, baza może je policzyć. <code>COUNT(*)</code> liczy wiersze. <code>SUM(kolumna)</code> dodaje wartości z kolumny. <code>AS</code> nadaje kolumnie wyniku czytelną nazwę.</p>`,
+ q:'SELECT COUNT(*) AS liczba_transakcji, SUM(ilosc) AS sztuki FROM sprzedaz',
+ a:`<p>Wynik to jeden wiersz. Podobnie działają <code>AVG</code> (średnia), <code>MIN</code> i <code>MAX</code>. <code>ROUND(liczba, 2)</code> zaokrągla wynik do 2 miejsc po przecinku.</p>`},
+{k:'task',t:'Ile było wszystkich transakcji w tabeli sprzedaz?',hint:'COUNT(*) liczy wiersze.',sol:'SELECT COUNT(*) AS liczba FROM sprzedaz'},
+{k:'lesson',h:'Grupowanie: GROUP BY',
+ p:`<p>Często chcemy policzyć coś osobno dla każdej grupy, na przykład dla każdej kategorii. <code>GROUP BY</code> dzieli wiersze na grupy, a <code>COUNT</code> albo <code>SUM</code> liczy wynik dla każdej grupy.</p><p>Zasada: kolumna, po której grupujemy, musi być też w <code>SELECT</code>.</p>`,
+ q:'SELECT kategoria, COUNT(*) AS liczba_produktow, AVG(cena) AS srednia_cena\nFROM produkty\nGROUP BY kategoria',
+ a:`<p>Każda kategoria to jeden wiersz wyniku. Zapytanie można pisać w kilku linijkach: baza czyta je tak samo, a człowiekowi łatwiej.</p>`},
+{k:'task',t:'Ile sztuk sprzedał każdy sklep? Pokaż id_sklepu i sumę sztuk.',hint:'SUM(ilosc) z tabeli sprzedaz i GROUP BY id_sklepu.',sol:'SELECT id_sklepu, SUM(ilosc) AS sztuki FROM sprzedaz GROUP BY id_sklepu'},
+{k:'lesson',h:'Łączenie tabel: JOIN',
+ p:`<p>W tabeli <code>sprzedaz</code> jest tylko kod produktu, na przykład <code>P04</code>. Nazwa i cena są w tabeli <code>produkty</code>. <code>JOIN</code> dokleja do każdego wiersza sprzedaży pasujący wiersz z produktów.</p><p><code>ON</code> mówi, po czym łączymy: kod produktu w sprzedaży = kod produktu w produktach. Krótkie nazwy <code>s</code> i <code>p</code> (po <code>AS</code>) oszczędzają pisania: <code>p.cena</code> znaczy „kolumna cena z tabeli p”.</p>`,
+ q:'SELECT s.id_transakcji, s.ilosc, p.nazwa, p.cena\nFROM sprzedaz AS s\n'+JOIN_SP+'\nLIMIT 10',
+ a:`<p><code>LIMIT 10</code> pokazuje tylko pierwsze 10 wierszy, żeby wynik był krótki. Bez niego dostaniesz wszystkie transakcje.</p>`},
+{k:'lesson',h:'JOIN i GROUP BY razem',
+ p:`<p>Teraz możemy zadać pytanie, na które jedna tabela nie odpowie: <b>ile sztuk sprzedano z każdego produktu, z nazwą produktu?</b> Łączymy tabele, grupujemy po nazwie i sumujemy sztuki.</p>`,
+ q:'SELECT p.nazwa, SUM(s.ilosc) AS sztuki\nFROM sprzedaz AS s\n'+JOIN_SP+'\nGROUP BY p.nazwa\nORDER BY sztuki DESC',
+ a:`<p>Na górze najczęściej kupowany produkt.</p>`},
+{k:'task',t:'Jaki był przychód w każdej kategorii produktów?',hint:'Połącz sprzedaz z produkty (jak w przykładzie). Przychód jednej transakcji to s.ilosc * p.cena, więc przychód kategorii to SUM(s.ilosc * p.cena) i GROUP BY p.kategoria.',sol:'SELECT p.kategoria, ROUND(SUM(s.ilosc * p.cena), 2) AS przychod FROM sprzedaz AS s '+JOIN_SP+' GROUP BY p.kategoria'},
+{k:'lesson',h:'Filtr po grupowaniu: HAVING',
+ p:`<p><code>WHERE</code> filtruje wiersze <b>przed</b> grupowaniem. Gdy chcemy wybrać <b>grupy</b>, na przykład tylko kategorie ze średnią ceną powyżej 50 zł, używamy <code>HAVING</code>. Piszemy go zaraz po <code>GROUP BY</code>.</p>`,
+ q:'SELECT kategoria, AVG(cena) AS srednia_cena\nFROM produkty\nGROUP BY kategoria\nHAVING AVG(cena) > 50',
+ a:`<p>Zostały tylko dwie kategorie z czterech.</p>`},
+{k:'task',t:'Czy któryś sklep występuje w tabeli sklepy więcej niż raz?',hint:'Policz wiersze dla każdego id_sklepu (GROUP BY id_sklepu, COUNT(*)), a potem zostaw tylko grupy, w których jest więcej niż jeden wiersz: HAVING COUNT(*) > 1.',sol:'SELECT id_sklepu, COUNT(*) AS ile FROM sklepy GROUP BY id_sklepu HAVING COUNT(*) > 1'},
+{k:'task',lvl:'Dla chętnych',t:'Jaki był przychód w każdym województwie? Pokaż nazwę województwa i przychód. Czy wynik dla śląskiego jest wiarygodny?',hint:'Trzy połączenia: sprzedaz → produkty, sprzedaz → sklepy, sklepy → wojewodztwa. Zwróć uwagę na wynik poprzedniego ćwiczenia.',sol:'SELECT w.nazwa, ROUND(SUM(s.ilosc * p.cena), 2) AS przychod FROM sprzedaz AS s '+JOIN_SP+' JOIN sklepy AS k ON s.id_sklepu = k.id_sklepu JOIN wojewodztwa AS w ON k.id_woj = w.id_woj GROUP BY w.nazwa'},
+];
+
+const K_FIX="JOIN (SELECT DISTINCT id_sklepu, id_woj FROM sklepy) AS k ON s.id_sklepu = k.id_sklepu";
+const ANALIZA=[
+{k:'task',h:'Przychód z każdej transakcji',
+ p:`<p>Przychód z jednej transakcji to <b>ilość × cena</b>. Ilość jest w tabeli <code>sprzedaz</code>, a cena w tabeli <code>produkty</code>, więc trzeba je połączyć. W <code>SELECT</code> można liczyć: <code>s.ilosc * p.cena AS przychod</code>.</p>`,
+ t:'Pokaż id_transakcji, ilosc, cenę i przychód dla pierwszych 5 transakcji.',
+ hint:'Połącz sprzedaz z produkty po id_produktu. Na końcu LIMIT 5.',
+ sol:'SELECT s.id_transakcji, s.ilosc, p.cena, s.ilosc * p.cena AS przychod\nFROM sprzedaz AS s\n'+JOIN_SP+'\nLIMIT 5',ordered:true},
+{k:'task',h:'Przychód całej sieci',
+ p:`<p>Zanim podzielimy przychód na województwa, policzmy go dla całej sieci. To będzie nasza <b>liczba kontrolna</b>: suma województw musi dać dokładnie tyle samo.</p>`,
+ t:'Policz łączny przychód sieci w 2025 roku.',
+ hint:'Weź zapytanie z kroku 1, usuń LIMIT, a w SELECT zostaw tylko SUM(s.ilosc * p.cena).',
+ sol:'SELECT ROUND(SUM(s.ilosc * p.cena), 2) AS przychod\nFROM sprzedaz AS s\n'+JOIN_SP,
+ after:'Przychód sieci to 145 143,70 zł. Zapisz tę liczbę.'},
+{k:'task',h:'Przychód według województw',
+ p:`<p>Sprzedaż zna tylko sklep (<code>id_sklepu</code>). Województwo sklepu jest w tabeli <code>sklepy</code> (<code>id_woj</code>). Dołączamy więc trzecią tabelę i grupujemy po województwie.</p>`,
+ t:'Pokaż id_woj i przychód dla każdego województwa, od największego przychodu.',
+ hint:'Do zapytania z kroku 2 dopisz JOIN sklepy AS k ON s.id_sklepu = k.id_sklepu. W SELECT dodaj k.id_woj, na końcu GROUP BY k.id_woj i ORDER BY przychod DESC.',
+ sol:'SELECT k.id_woj, ROUND(SUM(s.ilosc * p.cena), 2) AS przychod\nFROM sprzedaz AS s\n'+JOIN_SP+'\nJOIN sklepy AS k ON s.id_sklepu = k.id_sklepu\nGROUP BY k.id_woj\nORDER BY przychod DESC',ordered:true,
+ after:'Pierwsze jest województwo 24 (śląskie) z przychodem 29 928,20 zł. Wygląda na lidera. Ale czy na pewno?'},
+{k:'task',h:'Kontrola: czy wszystko się sumuje?',
+ p:`<p>Sprawdźmy, czy przychód wszystkich województw razem daje liczbę kontrolną z kroku 2 (145 143,70 zł).</p>`,
+ t:'Policz łączny przychód z zapytania, które łączy sprzedaz, produkty i sklepy (bez grupowania).',
+ hint:'Weź zapytanie z kroku 3, usuń k.id_woj z SELECT oraz GROUP BY i ORDER BY.',
+ sol:'SELECT ROUND(SUM(s.ilosc * p.cena), 2) AS przychod\nFROM sprzedaz AS s\n'+JOIN_SP+'\nJOIN sklepy AS k ON s.id_sklepu = k.id_sklepu',
+ after:'Wychodzi 160 107,80 zł, czyli o 14 964,10 zł za dużo. Po dołączeniu tabeli sklepy część sprzedaży policzyła się dwa razy. Coś jest nie tak z tabelą sklepy.'},
+{k:'task',h:'Szukamy przyczyny',
+ p:`<p>Klucz w tabeli, którą doklejamy, musi być <b>unikalny</b>: jeden sklep, jeden wiersz. Jeśli sklep jest zapisany dwa razy, każda jego sprzedaż znajdzie dwa sklepy i policzy się podwójnie.</p>`,
+ t:'Znajdź sklepy, które występują w tabeli sklepy więcej niż raz.',
+ hint:'GROUP BY id_sklepu, COUNT(*) i HAVING COUNT(*) > 1.',
+ sol:'SELECT id_sklepu, COUNT(*) AS ile\nFROM sklepy\nGROUP BY id_sklepu\nHAVING COUNT(*) > 1',
+ after:'Sklep S07 jest zapisany dwa razy: raz jako Katowice, raz jako Gliwice. Obie pozycje mają to samo województwo (24). Sprawdź: SELECT * FROM sklepy WHERE id_sklepu = \'S07\'.'},
+{k:'task',h:'Poprawiamy złączenie',
+ p:`<p>Nie zmieniamy danych w bazie. Zamiast całej tabeli sklepów dołączamy małą tabelę zbudowaną w nawiasie: <code>(SELECT DISTINCT id_sklepu, id_woj FROM sklepy)</code>. <code>DISTINCT</code> zostawia każdą parę sklep–województwo tylko raz. Oba wiersze S07 mają województwo 24, więc zostaje jeden.</p>`,
+ t:'Policz jeszcze raz przychód według województw (jak w kroku 3), ale z poprawionym złączeniem.',
+ hint:'W zapytaniu z kroku 3 zamień „JOIN sklepy AS k” na „JOIN (SELECT DISTINCT id_sklepu, id_woj FROM sklepy) AS k”. Reszta zostaje bez zmian.',
+ sol:'SELECT k.id_woj, ROUND(SUM(s.ilosc * p.cena), 2) AS przychod\nFROM sprzedaz AS s\n'+JOIN_SP+'\n'+K_FIX+'\nGROUP BY k.id_woj\nORDER BY przychod DESC',ordered:true,
+ after:'Teraz śląskie ma 14 964,10 zł, a pierwsze jest mazowieckie (18 598,10 zł). Jeśli chcesz, sprawdź sumę tak jak w kroku 4: wyjdzie dokładnie 145 143,70 zł.'},
+{k:'task',h:'Dodajemy nazwy województw i liczbę mieszkańców',
+ p:`<p>Kody województw są nieczytelne, a do przeliczenia na mieszkańców potrzebujemy ludności. Obie rzeczy są w tabeli <code>wojewodztwa</code>. Dołączamy ją do sklepów po <code>id_woj</code>.</p><p>Zasada z grupowania: każda kolumna w <code>SELECT</code>, która nie jest w <code>SUM</code>, musi być też w <code>GROUP BY</code>.</p>`,
+ t:'Pokaż nazwę województwa, ludnosc_2024 i przychód.',
+ hint:'Do zapytania z kroku 6 dopisz JOIN wojewodztwa AS w ON k.id_woj = w.id_woj. W SELECT i w GROUP BY zamień k.id_woj na w.nazwa, w.ludnosc_2024.',
+ sol:'SELECT w.nazwa, w.ludnosc_2024, ROUND(SUM(s.ilosc * p.cena), 2) AS przychod\nFROM sprzedaz AS s\n'+JOIN_SP+'\n'+K_FIX+'\nJOIN wojewodztwa AS w ON k.id_woj = w.id_woj\nGROUP BY w.nazwa, w.ludnosc_2024'},
+{k:'task',h:'Przychód na 1000 mieszkańców',
+ p:`<p>Ostatni krok to dzielenie: <b>przychód ÷ liczba mieszkańców × 1000</b>. W SQL: <code>SUM(s.ilosc * p.cena) / w.ludnosc_2024 * 1000</code>. Zaokrąglij wynik do 2 miejsc po przecinku i posortuj od największego.</p>`,
+ t:'Pokaż nazwę województwa i przychód na 1000 mieszkańców, od największego.',
+ hint:'Zapytanie z kroku 7. W SELECT zostaw w.nazwa i ROUND(SUM(s.ilosc * p.cena) / w.ludnosc_2024 * 1000, 2) AS na_1000. GROUP BY zostaje bez zmian, na końcu ORDER BY na_1000 DESC.',
+ sol:'SELECT w.nazwa, ROUND(SUM(s.ilosc * p.cena) / w.ludnosc_2024 * 1000, 2) AS na_1000\nFROM sprzedaz AS s\n'+JOIN_SP+'\n'+K_FIX+'\nJOIN wojewodztwa AS w ON k.id_woj = w.id_woj\nGROUP BY w.nazwa, w.ludnosc_2024\nORDER BY na_1000 DESC',ordered:true},
+{k:'text',h:'Wnioski',
+ p:`<p>Odpowiedz sobie na pytania, zanim rozwiniesz odpowiedzi.</p>
+<ol><li>Które województwo ma najwyższy przychód, a które najwyższy przychód na 1000 mieszkańców?</li>
+<li>Dlaczego mazowieckie spada na koniec listy?</li>
+<li>Co by się stało, gdybyśmy pominęli kontrolę z kroku 4?</li></ol>
+<details><summary>Pokaż odpowiedzi</summary>
+<ol><li>Najwyższy przychód ma mazowieckie (18 598,10 zł), a najwyższy przychód na 1000 mieszkańców podlaskie (8,14 zł), choć ma najmniejszy przychód ze wszystkich województw.</li>
+<li>W każdym województwie sieć ma jeden sklep. W mazowieckim ten jeden sklep przypada na prawie 5,5 mln mieszkańców, więc na 1000 osób wychodzi tylko 3,39 zł. „Kto sprzedaje najwięcej” i „kto sprzedaje najwięcej na osobę” to dwa różne pytania.</li>
+<li>Śląskie wyszłoby na pierwsze miejsce z podwojonym przychodem (29 928,20 zł zamiast 14 964,10 zł). Jeden powtórzony wiersz zmieniłby odpowiedź dla zarządu.</li></ol>
+</details>`},
+];
+
+let done=new Set();
+try{done=new Set(JSON.parse(localStorage.getItem('sqlDone2')||'[]'))}catch(e){}
+
+function exec(q){
+  q=q.trim().replace(/;+\s*$/,'');
+  if(!/^\s*select\b/i.test(q)) throw new Error('W tych ćwiczeniach uruchamiamy tylko zapytania SELECT.');
+  return alasql(q);
 }
 function table(rows){
   if(!rows||!rows.length) return '<p style="padding:10px">Brak wierszy.</p>';
   const cols=Object.keys(rows[0]);
-  return `<table><thead><tr>${cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows.slice(0,500).map(r=>`<tr>${cols.map(c=>{const v=r[c];return `<td${typeof v==='number'?' class="num"':''}>${esc(typeof v==='number'?Math.round(v*100)/100:v??'')}</td>`}).join('')}</tr>`).join('')}</tbody></table>`;
-}
-function exec(q){
-  q=q.trim().replace(/;+\s*$/,'');
-  if(!/^\s*select\b/i.test(q)) throw new Error('W tym ćwiczeniu uruchamiamy tylko zapytania SELECT.');
-  return alasql(q);
+  return `<table><thead><tr>${cols.map(c=>`<th${typeof rows[0][c]==='number'?' class="num"':''}>${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows.slice(0,500).map(r=>`<tr>${cols.map(c=>{const v=r[c];return `<td${typeof v==='number'?' class="num"':''}>${esc(fmt(v))}</td>`}).join('')}</tr>`).join('')}</tbody></table>`;
 }
 const norm=(rows,ordered)=>{const a=rows.map(r=>JSON.stringify(Object.values(r).map(v=>typeof v==='number'?Math.round(v*100)/100:v)));return ordered?a:a.sort()};
-function run(){
-  $('msg').className='msg';$('msg').textContent='';
-  try{const r=exec($('sql').value);$('out').innerHTML=table(r);$('count').textContent=`Wierszy: ${r.length}`+(r.length>500?' (pokazano 500)':'');return r}
-  catch(e){$('out').innerHTML='';$('count').textContent='';$('msg').className='msg err';$('msg').textContent='Błąd: '+e.message;return null}
+
+function renderCards(list,prefix,host,stepWord){
+  let L=0,T=0;
+  $(host).innerHTML=list.map((x,i)=>{
+    const id=prefix+i; x.id=id;
+    if(x.k==='text') return `<section class="panel card"><h2>${esc(x.h)}</h2>${x.p}</section>`;
+    if(x.k==='lesson'){L++;return `<section class="panel card lesson"><h2><span class="lnum">${L}</span>${esc(x.h)}</h2>${x.p}
+<textarea id="q_${id}" spellcheck="false" rows="${x.q.split('\n').length+1}" aria-label="Zapytanie z przykładu">${esc(x.q)}</textarea>
+<div class="bar"><button class="btn" data-a="run" data-i="${id}">Uruchom przykład</button><button class="btn sec" data-a="reset" data-i="${id}">Przywróć przykład</button></div>
+<p class="msg" id="m_${id}" role="status"></p><div class="scroll" id="o_${id}" hidden></div><p class="meta" id="c_${id}"></p>${x.a}</section>`}
+    T++;
+    const head=stepWord==='Krok'?`<p class="tag">Krok ${T}</p><h2>${esc(x.h)}<span class="done" id="d_${id}">${done.has(id)?'✓ zrobione':''}</span></h2>${x.p}<p><b>Zadanie:</b> ${esc(x.t)}</p>`
+      :`<p class="tag">${x.lvl?esc(x.lvl)+' · ':''}Ćwiczenie ${T}</p><h2>${esc(x.t)}<span class="done" id="d_${id}">${done.has(id)?'✓ zrobione':''}</span></h2>`;
+    return `<section class="panel card ex">${head}
+<textarea id="q_${id}" spellcheck="false" rows="4" placeholder="Tu wpisz zapytanie" aria-label="Twoje zapytanie"></textarea>
+<div class="bar"><button class="btn" data-a="run" data-i="${id}">Uruchom</button><button class="btn sec" data-a="check" data-i="${id}">Sprawdź</button><button class="btn sec" data-a="clear" data-i="${id}">Wyczyść</button></div>
+<p class="msg" id="m_${id}" role="status"></p><div class="scroll" id="o_${id}" hidden></div><p class="meta" id="c_${id}"></p>
+<details><summary>Podpowiedź</summary><p>${esc(x.hint)}</p></details>
+<details><summary>Pokaż rozwiązanie</summary><pre>${esc(x.sol)}</pre>${x.after?`<p>${esc(x.after)}</p>`:''}</details></section>`;
+  }).join('');
 }
-function check(){
-  const r=run(); if(!r) return;
-  const t=TASKS[cur], exp=exec(t.sol);
-  const a=norm(r,t.ordered), b=norm(exp,t.ordered);
-  const same=a.length===b.length&&a.every((x,i)=>x===b[i]);
-  if(same){done.add(cur);try{localStorage.setItem('sqlDone',JSON.stringify([...done]))}catch(e){};$('msg').className='msg ok';$('msg').textContent='Dobrze! Wynik zgadza się z oczekiwanym.';renderTasks()}
-  else{$('msg').className='msg err';$('msg').textContent=`Jeszcze nie. Oczekiwanych wierszy: ${b.length}, Twoich: ${a.length}.`+(a.length===b.length?' Sprawdź kolumny, wartości albo kolejność.':'')}
+const ALL={};
+renderCards(KURS,'k','kursCards','Ćwiczenie');
+renderCards(ANALIZA,'a','analizaCards','Krok');
+for(const x of [...KURS,...ANALIZA]) ALL[x.id]=x;
+
+function show(id,fn){
+  const m=$('m_'+id),o=$('o_'+id),c=$('c_'+id);
+  try{const r=exec($('q_'+id).value);m.className='msg';m.textContent='';o.hidden=false;o.innerHTML=table(r);c.textContent=`Wierszy: ${r.length}`+(r.length>500?' (pokazano 500)':'');return r}
+  catch(e){o.hidden=true;c.textContent='';m.className='msg err';m.textContent='Błąd: '+e.message;return null}
 }
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button[data-a]');if(!b)return;
+  const id=b.dataset.i,x=ALL[id],a=b.dataset.a;
+  if(a==='run'){show(id);return}
+  if(a==='reset'||a==='clear'){$('q_'+id).value=a==='reset'?x.q:'';$('o_'+id).hidden=true;$('m_'+id).textContent='';$('c_'+id).textContent='';$('q_'+id).focus();return}
+  if(a==='check'){
+    const r=show(id);if(!r)return;
+    const exp=exec(x.sol),A=norm(r,x.ordered),B=norm(exp,x.ordered);
+    const m=$('m_'+id);
+    if(A.length===B.length&&A.every((v,i)=>v===B[i])){done.add(id);try{localStorage.setItem('sqlDone2',JSON.stringify([...done]))}catch(err){}
+      m.className='msg ok';m.textContent='Dobrze! Wynik zgadza się z oczekiwanym.';$('d_'+id).textContent='✓ zrobione'}
+    else{m.className='msg err';m.textContent=`Jeszcze nie. Oczekiwanych wierszy: ${B.length}, Twoich: ${A.length}.`+(A.length===B.length?' Sprawdź kolumny, wartości albo kolejność.':'')}
+  }
+});
+document.addEventListener('keydown',e=>{const t=e.target;if(t.tagName==='TEXTAREA'&&t.id.startsWith('q_')&&(e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();show(t.id.slice(2))}});
+
+function view(){const h=location.hash, v=(h==='#analiza'||h==='#zadania')?'analiza':h==='#kurs'?'kurs':'intro';
+  for(const id of ['intro','kurs','analiza']) $(id).hidden=id!==v;
+  document.querySelectorAll('.tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
+  window.scrollTo(0,0)}
+window.addEventListener('hashchange',view);view();
+
 function load(D){
   const types={wojewodztwa:'id_woj STRING, nazwa STRING, ludnosc_2024 INT',sklepy:'id_sklepu STRING, miasto STRING, id_woj STRING, data_otwarcia STRING, powierzchnia_m2 INT',produkty:'id_produktu STRING, nazwa STRING, kategoria STRING, cena NUMBER',kalendarz:'data_dnia STRING, rok INT, miesiac INT, nazwa_miesiaca STRING, kwartal INT, dzien_tygodnia STRING',sprzedaz:'id_transakcji STRING, data_sprzedazy STRING, id_sklepu STRING, id_produktu STRING, ilosc INT'};
   for(const t in types){alasql(`CREATE TABLE ${t} (${types[t]})`);const {cols,rows}=D[t];alasql.tables[t].data=rows.map(r=>Object.fromEntries(cols.map((c,i)=>[c,r[i]])))}
   const PK={wojewodztwa:'id_woj',sklepy:'id_sklepu',produkty:'id_produktu',kalendarz:'data_dnia',sprzedaz:'id_transakcji'};
-  const order=['sprzedaz','produkty','kalendarz','sklepy','wojewodztwa'];
-  const mini=order.map(t=>{const {cols,rows}=D[t];
-    return `<div class="mini"><h3>${esc(t)} <span>(${rows.length} wierszy)</span></h3><div class="scroll"><table><thead><tr>${cols.map(c=>`<th${c===PK[t]?' class="pk"':''}>${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows.slice(0,3).map(r=>`<tr>${r.map(v=>`<td${typeof v==='number'?' class="num"':''}>${esc(typeof v==='number'?String(v).replace('.',','):v)}</td>`).join('')}</tr>`).join('')}<tr class="more"><td colspan="${cols.length}">… i jeszcze ${rows.length-3} wierszy</td></tr></tbody></table></div></div>`}).join('');
-  $('tables').innerHTML=mini; $('introTables').innerHTML=mini;
-  renderTasks();
+  const mini=['sprzedaz','produkty','kalendarz','sklepy','wojewodztwa'].map(t=>{const {cols,rows}=D[t];
+    return `<div class="mini"><h3>${esc(t)} <span>(${rows.length} wierszy)</span></h3><div class="scroll"><table><thead><tr>${cols.map(c=>`<th${c===PK[t]?' class="pk"':''}>${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows.slice(0,3).map(r=>`<tr>${r.map(v=>`<td${typeof v==='number'?' class="num"':''}>${esc(fmt(v))}</td>`).join('')}</tr>`).join('')}<tr class="more"><td colspan="${cols.length}">… i jeszcze ${rows.length-3} wierszy</td></tr></tbody></table></div></div>`}).join('');
+  $('introTables').innerHTML=mini; document.querySelectorAll('.minis').forEach(el=>el.innerHTML=mini);
 }
-$('tasks').addEventListener('click',e=>{const b=e.target.closest('button.pick');if(!b)return;cur=+b.dataset.i;renderTasks();$('sql').focus()});
-$('run').addEventListener('click',run);
-function view(){const h=location.hash, v=h==='#zadania'?'work':h==='#kurs'?'kurs':'intro';
-  for(const id of ['intro','kurs','work']) $(id).hidden=id!==v;
-  document.querySelectorAll('.tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
-  window.scrollTo(0,0)}
-window.addEventListener('hashchange',view);view();
-const LESSONS=[
-{h:'Wszystko z jednej tabeli: SELECT * FROM',
- p:`<p>Najprostsze zapytanie ma dwie części. <code>SELECT</code> mówi, <b>co</b> chcemy zobaczyć. <code>FROM</code> mówi, <b>z której tabeli</b>. Gwiazdka <code>*</code> znaczy „wszystkie kolumny”.</p><p>Czytamy to jak zdanie: „wybierz wszystkie kolumny z tabeli produkty”.</p>`,
- q:'SELECT * FROM produkty',
- a:`<p>Wynik ma 12 wierszy, czyli wszystkie produkty sieci. Średnik na końcu zapytania jest dozwolony, ale tutaj nie jest potrzebny.</p>`},
-{h:'Tylko wybrane kolumny',
- p:`<p>Zamiast gwiazdki możemy wypisać nazwy kolumn, które nas interesują, oddzielone przecinkami. Kolumny pojawią się w wyniku w tej kolejności, w jakiej je wpiszemy.</p>`,
- q:'SELECT nazwa, cena FROM produkty',
- a:`<p>Spróbuj: zamień kolejność na <code>cena, nazwa</code> albo dopisz <code>kategoria</code>.</p>`},
-{h:'Tylko niektóre wiersze: WHERE',
- p:`<p><code>WHERE</code> to filtr. Zostają tylko wiersze, które spełniają warunek. Liczby porównujemy znakami <code>&gt;</code>, <code>&lt;</code>, <code>=</code>, <code>&gt;=</code>, <code>&lt;=</code>.</p>`,
- q:'SELECT nazwa, cena FROM produkty WHERE cena > 50',
- a:`<p>Tekst piszemy w apostrofach, dokładnie tak jak w tabeli (wielkie i małe litery mają znaczenie). Spróbuj: <code>SELECT * FROM produkty WHERE kategoria = 'Komiksy'</code>.</p>`},
-{h:'Sortowanie: ORDER BY',
- p:`<p><code>ORDER BY</code> układa wiersze według wybranej kolumny. Domyślnie od najmniejszej wartości do największej. Dopisek <code>DESC</code> odwraca kolejność: od największej.</p>`,
- q:'SELECT nazwa, cena FROM produkty ORDER BY cena DESC',
- a:`<p>Na górze jest najdroższy produkt. <code>ORDER BY</code> piszemy na końcu zapytania, po <code>WHERE</code>.</p>`},
-{h:'Liczenie i sumowanie: COUNT i SUM',
- p:`<p>Zamiast pokazywać wiersze, baza może je policzyć. <code>COUNT(*)</code> liczy wiersze. <code>SUM(kolumna)</code> dodaje wartości z kolumny. <code>AS</code> nadaje kolumnie wyniku czytelną nazwę.</p>`,
- q:'SELECT COUNT(*) AS liczba_transakcji, SUM(ilosc) AS sztuki FROM sprzedaz',
- a:`<p>Wynik to jeden wiersz: tyle było wszystkich transakcji i tyle sztuk sprzedano. Podobnie działają <code>AVG</code> (średnia), <code>MIN</code> i <code>MAX</code>.</p>`},
-{h:'Grupowanie: GROUP BY',
- p:`<p>Często chcemy policzyć coś osobno dla każdej grupy, na przykład dla każdej kategorii. <code>GROUP BY</code> dzieli wiersze na grupy, a <code>COUNT</code> albo <code>SUM</code> liczy wynik dla każdej grupy.</p><p>Zasada: kolumna, po której grupujemy, musi być też w <code>SELECT</code>.</p>`,
- q:'SELECT kategoria, COUNT(*) AS liczba_produktow, AVG(cena) AS srednia_cena\nFROM produkty\nGROUP BY kategoria',
- a:`<p>Każda kategoria to jeden wiersz wyniku. Zapytanie można pisać w kilku linijkach: baza czyta je tak samo, a człowiekowi łatwiej.</p>`},
-{h:'Łączenie tabel: JOIN',
- p:`<p>W tabeli <code>sprzedaz</code> jest tylko kod produktu, na przykład <code>P04</code>. Nazwa i cena są w tabeli <code>produkty</code>. <code>JOIN</code> dokleja do każdego wiersza sprzedaży pasujący wiersz z produktów.</p><p><code>ON</code> mówi, po czym łączymy: kod produktu w sprzedaży = kod produktu w produktach. Krótkie nazwy <code>s</code> i <code>p</code> (po <code>AS</code>) oszczędzają pisania: <code>p.cena</code> znaczy „kolumna cena z tabeli p”.</p>`,
- q:'SELECT s.id_transakcji, s.ilosc, p.nazwa, p.cena\nFROM sprzedaz AS s\nJOIN produkty AS p ON s.id_produktu = p.id_produktu\nLIMIT 10',
- a:`<p><code>LIMIT 10</code> pokazuje tylko pierwsze 10 wierszy, żeby wynik był krótki. Bez niego dostaniesz wszystkie transakcje.</p>`},
-{h:'Wszystko razem: JOIN i GROUP BY',
- p:`<p>Teraz możemy zadać pytanie, na które jedna tabela nie odpowie: <b>ile sztuk sprzedano z każdego produktu, z nazwą produktu?</b> Łączymy tabele, grupujemy po nazwie i sumujemy sztuki.</p>`,
- q:'SELECT p.nazwa, SUM(s.ilosc) AS sztuki\nFROM sprzedaz AS s\nJOIN produkty AS p ON s.id_produktu = p.id_produktu\nGROUP BY p.nazwa\nORDER BY sztuki DESC',
- a:`<p>Na górze najczęściej kupowany produkt. Przy łączeniu warto pamiętać: jeśli klucz w tabeli, którą doklejamy, powtarza się, wiersze się podwoją. W zadaniach sprawdzisz, czy w tej bazie tak się dzieje.</p>`},
-];
-$('lessons').innerHTML=LESSONS.map((l,i)=>`<section class="panel lesson"><h2><span class="lnum">${i+1}</span>${esc(l.h)}</h2>${l.p}
-<textarea id="lq${i}" spellcheck="false" rows="${l.q.split('\n').length+1}" aria-label="Zapytanie z przykładu ${i+1}">${esc(l.q)}</textarea>
-<div class="bar"><button class="btn" data-run="${i}">Uruchom przykład</button><button class="btn sec" data-reset="${i}">Przywróć przykład</button></div>
-<p class="msg" id="lm${i}" role="status"></p><div class="scroll" id="lo${i}" hidden></div><p class="meta" id="lc${i}"></p>${l.a}</section>`).join('');
-$('lessons').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.reset!==undefined){const i=+b.dataset.reset;$('lq'+i).value=LESSONS[i].q;$('lo'+i).hidden=true;$('lm'+i).textContent='';$('lc'+i).textContent='';return}
-  if(b.dataset.run===undefined)return;const i=+b.dataset.run;
-  try{const r=exec($('lq'+i).value);$('lm'+i).className='msg';$('lm'+i).textContent='';$('lo'+i).hidden=false;$('lo'+i).innerHTML=table(r);$('lc'+i).textContent=`Wierszy: ${r.length}`}
-  catch(err){$('lo'+i).hidden=true;$('lc'+i).textContent='';$('lm'+i).className='msg err';$('lm'+i).textContent='Błąd: '+err.message}});
-
-$('check').addEventListener('click',check);
-$('clear').addEventListener('click',()=>{$('sql').value='';$('out').innerHTML='';$('msg').textContent='';$('count').textContent='';$('sql').focus()});
-$('sql').addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();run()}});
-fetch('data.json').then(r=>r.json()).then(load).catch(e=>{$('prompt').textContent='Nie udało się wczytać danych. Odśwież stronę.'});
+fetch('data.json').then(r=>r.json()).then(load).catch(e=>{$('introTables').innerHTML='<p class="msg err">Nie udało się wczytać danych. Odśwież stronę.</p>'});
 }
 </script>
 </body>
